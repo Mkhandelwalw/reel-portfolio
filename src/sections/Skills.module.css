@@ -1,0 +1,121 @@
+.section {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 120px 40px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--near-black) 0%, var(--dark) 100%);
+}
+.section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 900px 600px at 60% 50%, rgba(232,255,71,0.04) 0%, transparent 70%);
+}
+
+.sectionNum {
+  font-family: var(--font-display);
+  font-size: clamp(120px, 18vw, 240px);
+  color: rgba(255,255,255,0.025);
+  position: absolute;
+  bottom: 20px; left: -20px;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.inner {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 80px;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 5px;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(52px, 6vw, 88px);
+  line-height: 0.9;
+  margin-bottom: 20px;
+}
+.titleAccent {
+  font-family: var(--font-italic);
+  font-style: italic;
+  color: var(--accent);
+}
+.sub {
+  font-size: 15px;
+  color: var(--white-dim);
+  font-weight: 300;
+  line-height: 1.8;
+}
+
+/* Skill rows */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+}
+.row:first-child { border-top: 1px solid var(--border); }
+
+.rowNum {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--white-dim);
+  min-width: 28px;
+  transition: color 0.3s ease;
+}
+.row:hover .rowNum { color: var(--sk-color); }
+
+.rowLabel {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.5vw, 28px);
+  letter-spacing: 0.5px;
+  flex: 1;
+  transition: letter-spacing 0.3s ease;
+}
+
+.rowLine {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 1px;
+  width: 100%;
+  background: var(--sk-color);
+  transform-origin: left;
+  box-shadow: 0 0 8px var(--sk-color);
+}
+
+.rowArrow {
+  font-size: 20px;
+  min-width: 24px;
+  text-align: right;
+}
+
+@media (max-width: 900px) {
+  .inner { grid-template-columns: 1fr; gap: 50px; }
+}

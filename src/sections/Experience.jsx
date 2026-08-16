@@ -1,0 +1,200 @@
+import { motion, useInView, AnimatePresence } from 'framer-motion'
+import { useRef, useState } from 'react'
+import DepthText from '../components/DepthText'
+import DepthCarousel from '../components/DepthCarousel'
+import styles from './Experience.module.css'
+
+const EXPERIENCES = [
+  {
+    id: 'exp-1',
+    chapterNum: 'CHAPTER ONE',
+    chapterTitle: 'THE BEGINNING',
+    chapterSub: 'Building the foundation through real client projects and creative exploration.',
+    title: 'FREELANCE VIDEO EDITOR',
+    company: 'Independent Client Work',
+    period: 'JULY 2025 — DECEMBER 2025',
+    status: 'FREELANCE',
+    paragraphs: [
+      'Started working as a freelance video editor and spent the first 5–6 months building my foundation through real client projects.',
+      'During this period I learned different editing styles, storytelling, pacing, motion, content patterns and creative tools while understanding how to turn raw footage into engaging content.'
+    ],
+    tags: ['VIDEO EDITING', 'STORYTELLING', 'MOTION', 'SOCIAL CONTENT', 'CREATIVE TOOLS'],
+    highlights: [
+      { val: '5–6 MONTHS', label: 'FREELANCE DURATION' },
+      { val: 'FOUNDATION', label: 'CREATIVE MASTERY' }
+    ],
+    accent: '#e8ff47'
+  },
+  {
+    id: 'exp-2',
+    chapterNum: 'CHAPTER TWO',
+    chapterTitle: 'THE BRANDS SKY',
+    chapterSub: 'Joining an early-stage startup and scaling into workflow management.',
+    title: 'JUNIOR VIDEO EDITOR → MANAGER',
+    company: 'TheBrandsky',
+    period: 'FEBRUARY 2026 — PRESENT',
+    status: 'FULL-TIME',
+    paragraphs: [
+      'Joined TheBrandsky as a Junior Video Editor at an early-stage startup.',
+      'Started primarily with video editing and gradually expanded into scripting, AI-assisted video creation, pre-production and post-production.',
+      'I now work on content for foreign influencers and have taken ownership of much more of the complete creative workflow.'
+    ],
+    tags: ['VIDEO EDITING', 'AI VIDEO', 'SCRIPTING', 'PRE-PRODUCTION', 'POST-PRODUCTION', 'CONTENT WORKFLOW'],
+    highlights: [
+      { val: '2026', label: 'JOINED THEBRANDSKY' },
+      { val: 'GLOBAL CREATORS', label: 'FOREIGN INFLUENCERS' }
+    ],
+    accent: '#00d4ff'
+  },
+  {
+    id: 'exp-3',
+    chapterNum: 'CHAPTER THREE',
+    chapterTitle: 'THE ROLE TODAY',
+    chapterSub: 'Managing the complete end-to-end creative production pipeline for foreign creators at TheBrandsky.',
+    title: 'CREATIVE / VIDEO EDITING MANAGER',
+    company: 'TheBrandsky',
+    period: '2026 — PRESENT',
+    status: 'CURRENT',
+    isCurrent: true,
+    paragraphs: [
+      'Currently handling the complete content process for foreign influencers — from the initial idea and scripting to pre-production, AI video generation, editing, revisions and final submission.',
+      'The role has evolved from simply editing videos into managing the complete creative production pipeline.'
+    ],
+    tags: ['AI VIDEO', 'SCRIPTING', 'PRE-PRODUCTION', 'VIDEO EDITING', 'POST-PRODUCTION', 'CREATIVE MANAGEMENT'],
+    highlights: [
+      { val: 'FULL PIPELINE', label: 'END-TO-END MANAGEMENT' },
+      { val: 'CREATIVE WORKFLOW', label: 'COMPLETE PRODUCTION' }
+    ],
+    accent: '#e8ff47'
+  }
+]
+
+export default function Experience() {
+  const sectionRef = useRef(null)
+  const inView = useInView(sectionRef, { once: true, margin: '-10%' })
+  const [activeIdx, setActiveIdx] = useState(0)
+
+  const currentExp = EXPERIENCES[activeIdx]
+
+  // Map 3 chapters into carousel render items
+  const carouselItems = EXPERIENCES.map((exp) => ({
+    ...exp,
+    render: (item, isActive) => (
+      <div className={`${styles.card} ${isActive ? styles.cardActive : styles.cardDim}`} style={{ '--card-accent': item.accent }}>
+        {/* Card Header */}
+        <div className={styles.cardHeader}>
+          <div>
+            <div className={styles.chTag}>{item.chapterNum}</div>
+            <h3 className={styles.title}>{item.title}</h3>
+            <p className={styles.company}>{item.company}</p>
+          </div>
+
+          <div className={styles.periodCol}>
+            <span className={styles.period}>{item.period}</span>
+            <span className={`${styles.statusPill} ${item.isCurrent ? styles.statusCurrent : ''}`}>
+              {item.status}
+            </span>
+          </div>
+        </div>
+
+        {/* Body Paragraphs */}
+        <div className={styles.body}>
+          {item.paragraphs.map((p, pIdx) => (
+            <p key={pIdx} className={styles.paragraph}>
+              {p}
+            </p>
+          ))}
+        </div>
+
+        {/* Skill/Tool Tags */}
+        <div className={styles.tagsGroup}>
+          <p className={styles.tagsLabel}>TAGS</p>
+          <div className={styles.tags}>
+            {item.tags.map(t => (
+              <span key={t} className={styles.tag}>{t}</span>
+            ))}
+          </div>
+        </div>
+
+        {/* Career Highlights */}
+        <div className={styles.highlightsRow}>
+          {item.highlights.map(h => (
+            <div key={h.label} className={styles.highlightItem}>
+              <span className={styles.highlightVal} style={{ color: item.accent }}>{h.val}</span>
+              <span className={styles.highlightLabel}>{h.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }))
+
+  return (
+    <section id="experience" className={styles.section} ref={sectionRef}>
+      <span className={`${styles.sectionNum} section-num`}>02</span>
+
+      <div className={styles.inner}>
+        {/* Left Sticky Editorial Column */}
+        <div className={styles.leftCol}>
+          <motion.div
+            className={styles.stickyContent}
+            initial={{ opacity: 0, x: -50 }}
+            animate={inView ? { opacity: 1, x: 0 } : {}}
+            transition={{ duration: 0.9, ease: [0.25, 1, 0.5, 1] }}
+          >
+            <p className={styles.eyebrow}>THE JOURNEY</p>
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentExp.chapterNum}
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -15 }}
+                transition={{ duration: 0.35 }}
+              >
+                <span className={styles.chBadge}>{currentExp.chapterNum}</span>
+                <div className={styles.titleWrap} style={{ margin: '12px 0 20px' }}>
+                  <DepthText
+                    text={currentExp.chapterTitle}
+                    layers={26}
+                    depth={2.2}
+                    faceColor="#ffffff"
+                    depthColor={currentExp.accent}
+                    fontSize="clamp(2.6rem, 5.5vw, 4.4rem)"
+                    fontWeight={900}
+                  />
+                </div>
+                <p className={styles.sub}>{currentExp.chapterSub}</p>
+              </motion.div>
+            </AnimatePresence>
+          </motion.div>
+        </div>
+
+        {/* Right 3D Depth Carousel Column */}
+        <div className={styles.rightCol}>
+          <div className={styles.carouselStage}>
+            <DepthCarousel
+              items={carouselItems}
+              cardWidth={520}
+              cardHeight={560}
+              depth={180}
+              spread={70}
+              tilt={14}
+              tiltDirection="right"
+              perspective={1400}
+              visibleCards={3}
+              falloff={0.2}
+              blur={4}
+              autoplay={true}
+              autoplayDelay={3600}
+              loop={true}
+              onChange={(idx) => setActiveIdx(idx)}
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+

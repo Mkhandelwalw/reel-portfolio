@@ -1,0 +1,151 @@
+.section {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 120px 40px 80px;
+  position: relative;
+  overflow: hidden;
+  background: var(--black);
+}
+
+/* Radial cinematic burst */
+.burst {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 600px 400px at 50% 20%, rgba(232,255,71,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 400px 300px at 10% 80%, rgba(255,77,109,0.05) 0%, transparent 70%),
+    radial-gradient(ellipse 400px 300px at 90% 80%, rgba(0,212,255,0.04) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.inner {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 70px;
+}
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 5px;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(52px, 8vw, 108px);
+  line-height: 0.92;
+  letter-spacing: -1px;
+  margin-bottom: 24px;
+}
+.titleAccent {
+  font-family: var(--font-italic);
+  font-style: italic;
+  color: var(--accent);
+}
+
+.sub {
+  font-size: 17px;
+  color: var(--white-dim);
+  font-weight: 300;
+  line-height: 1.8;
+}
+
+/* Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  width: 100%;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 28px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--white);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s ease;
+}
+.card:hover { border-color: var(--link-color); }
+
+.cardIcon {
+  color: var(--link-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px; height: 44px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 50%;
+}
+
+.cardLabel {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: var(--white-dim);
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.cardHandle {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--white);
+}
+
+.cardArrow {
+  position: absolute;
+  top: 24px; right: 24px;
+  font-size: 18px;
+  color: var(--link-color);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+.card:hover .cardArrow { opacity: 1; transform: translateX(0); }
+
+.cardGlow {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: radial-gradient(circle at bottom left, var(--link-color) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.card:hover .cardGlow { opacity: 0.08; }
+
+.credit {
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: rgba(255,255,255,0.15);
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  padding-top: 20px;
+}
+
+@media (max-width: 900px) {
+  .grid { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 500px) {
+  .grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,436 @@
+.heroStage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 80px 24px;
+  perspective: 1200px;
+}
+
+/* Cybernetic 3D background grid & glow blobs */
+.bgGrid {
+  position: absolute;
+  inset: -100px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 80%);
+  pointer-events: none;
+}
+
+.blob1 {
+  position: absolute;
+  width: 700px; height: 700px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 255, 71, 0.12) 0%, transparent 65%);
+  top: -150px; right: -150px;
+  pointer-events: none;
+  animation: blobDrift1 14s ease-in-out infinite alternate;
+}
+
+.blob2 {
+  position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 212, 255, 0.1) 0%, transparent 65%);
+  bottom: -150px; left: -100px;
+  pointer-events: none;
+  animation: blobDrift2 16s ease-in-out infinite alternate;
+}
+
+.blob3 {
+  position: absolute;
+  width: 450px; height: 450px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 77, 109, 0.08) 0%, transparent 70%);
+  top: 40%; left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: blobPulse 8s ease-in-out infinite alternate;
+}
+
+@keyframes blobDrift1 { from { transform: translate(0, 0) scale(1) } to { transform: translate(60px, 80px) scale(1.1) } }
+@keyframes blobDrift2 { from { transform: translate(0, 0) scale(1) } to { transform: translate(-50px, -60px) scale(1.15) } }
+@keyframes blobPulse { from { opacity: 0.4 } to { opacity: 0.8 } }
+
+.cardContainer {
+  max-width: 1140px;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+  perspective: 1200px;
+}
+
+.floatingCard {
+  position: relative;
+  background: linear-gradient(145deg, rgba(24, 26, 32, 0.75) 0%, rgba(12, 14, 18, 0.65) 100%);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border-radius: 28px;
+  padding: 56px 64px;
+  box-shadow: 
+    0 30px 90px -20px rgba(0, 0, 0, 0.85),
+    0 0 60px -10px rgba(232, 255, 71, 0.12),
+    inset 0 1px 1px rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  will-change: transform;
+  transform-style: preserve-3d;
+  transition: box-shadow 0.3s ease;
+}
+
+.floatingCard:hover {
+  box-shadow: 
+    0 40px 110px -20px rgba(0, 0, 0, 0.92),
+    0 0 80px -5px rgba(232, 255, 71, 0.22),
+    inset 0 1px 2px rgba(255, 255, 255, 0.25);
+}
+
+.cardShine {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.cardBorderGlow {
+  position: absolute;
+  inset: -1px;
+  border-radius: 28px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(232, 255, 71, 0.4), transparent 40%, rgba(0, 212, 255, 0.3));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Floating Satellite Micro Cards */
+.satellite {
+  position: absolute;
+  background: rgba(20, 22, 28, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 20px rgba(232, 255, 71, 0.1);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.satTopLeft {
+  top: -24px;
+  left: -20px;
+}
+
+.satBottomRight {
+  bottom: -24px;
+  right: -20px;
+}
+
+.satIcon {
+  font-size: 22px;
+  background: rgba(232, 255, 71, 0.1);
+  border-radius: 10px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.satTitle {
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: var(--white);
+  line-height: 1.2;
+}
+
+.satSub {
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.cardInner {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 64px;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  transform-style: preserve-3d;
+}
+
+/* Profile image section */
+.imgCol {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.imgFrame {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+
+.img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  display: block;
+  filter: contrast(1.06) brightness(1.02);
+  transition: transform 0.6s ease;
+}
+
+.imgFrame:hover .img {
+  transform: scale(1.05);
+}
+
+.frameCornerTL,
+.frameCornerBR {
+  position: absolute;
+  width: 32px; height: 32px;
+  border-color: var(--accent);
+  border-style: solid;
+  pointer-events: none;
+  z-index: 3;
+}
+.frameCornerTL { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+.frameCornerBR { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+
+.imgOverlayGlow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(5,5,5,0.6) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.badge {
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 17, 21, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(232, 255, 71, 0.4);
+  border-radius: 100px;
+  padding: 8px 18px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.5), 0 0 15px rgba(232,255,71,0.2);
+}
+
+.badgeDot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(0.7); }
+}
+
+/* Text Column */
+.textCol {
+  transform-style: preserve-3d;
+}
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 5px;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 2px;
+  background: var(--accent);
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: clamp(64px, 7.5vw, 110px);
+  line-height: 0.88;
+  letter-spacing: -2px;
+  margin-bottom: 24px;
+  text-transform: uppercase;
+  color: var(--white);
+  text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.nameItalic {
+  font-family: var(--font-italic);
+  font-style: italic;
+  color: var(--accent);
+  text-transform: none;
+  background: linear-gradient(135deg, #e8ff47 0%, #00d4ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 20px rgba(232, 255, 71, 0.3));
+}
+
+.bio {
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--white-dim);
+  max-width: 520px;
+  margin-bottom: 36px;
+  font-weight: 300;
+}
+
+.ctas {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--accent);
+  color: var(--black);
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 3px;
+  text-decoration: none;
+  padding: 16px 32px;
+  border-radius: 6px;
+  font-weight: 700;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  box-shadow: 0 8px 24px rgba(232, 255, 71, 0.25);
+}
+
+.btnPrimary:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 14px 40px rgba(232, 255, 71, 0.45);
+  background: #f0ff66;
+}
+
+.btnArrow { transition: transform 0.25s ease; }
+.btnPrimary:hover .btnArrow { transform: translateX(6px); }
+
+.btnSecondary {
+  display: inline-flex;
+  align-items: center;
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 3px;
+  text-decoration: none;
+  padding: 16px 32px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 6px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+}
+
+.btnSecondary:hover {
+  border-color: rgba(232, 255, 71, 0.5);
+  color: var(--accent);
+  background: rgba(232, 255, 71, 0.06);
+  transform: translateY(-3px);
+}
+
+/* Scroll hint */
+.scrollHint {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: var(--white-dim);
+  z-index: 3;
+}
+
+.scrollLine {
+  width: 2px;
+  height: 36px;
+  background: linear-gradient(to bottom, var(--accent), transparent);
+  transform-origin: top;
+}
+
+/* Responsive queries */
+@media (max-width: 1024px) {
+  .floatingCard {
+    padding: 44px 36px;
+  }
+  .cardInner {
+    grid-template-columns: 280px 1fr;
+    gap: 40px;
+  }
+  .satTopLeft { left: -10px; }
+  .satBottomRight { right: -10px; }
+}
+
+@media (max-width: 768px) {
+  .heroStage {
+    padding: 100px 16px 60px;
+  }
+  .floatingCard {
+    padding: 36px 24px;
+    border-radius: 20px;
+  }
+  .satellite {
+    display: none;
+  }
+  .cardInner {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    text-align: center;
+  }
+  .imgCol {
+    max-width: 260px;
+    margin: 0 auto;
+  }
+  .eyebrow {
+    justify-content: center;
+  }
+  .eyebrow::before {
+    display: none;
+  }
+  .bio {
+    margin: 0 auto 32px;
+  }
+  .ctas {
+    justify-content: center;
+  }
+}
+

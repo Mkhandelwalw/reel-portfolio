@@ -1,0 +1,143 @@
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.4s cubic-bezier(0.25,1,0.5,1), border-color 0.3s ease;
+}
+.card:hover {
+  transform: translateY(-6px) scale(1.01);
+  border-color: var(--accent-color, var(--accent));
+}
+
+.thumb {
+  position: relative;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+}
+.thumbImg {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease, filter 0.4s ease;
+}
+.card:hover .thumbImg {
+  transform: scale(1.05);
+  filter: brightness(0.75);
+}
+
+.thumbOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.7) 100%);
+}
+
+.playBtn {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 56px; height: 56px;
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255,255,255,0.3);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.card:hover .playBtn { opacity: 1; }
+
+.duration {
+  position: absolute;
+  bottom: 12px; right: 12px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 2px;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(6px);
+  border-radius: 2px;
+  padding: 3px 8px;
+  color: #fff;
+}
+
+.info {
+  padding: 20px 24px 24px;
+}
+.category {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: var(--accent-color, var(--accent));
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 6px;
+}
+.title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+.client {
+  font-size: 12px;
+  color: var(--white-dim);
+  font-weight: 300;
+}
+
+/* Bottom accent bar slides in on hover */
+.accentBar {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 2px;
+  width: 0%;
+  background: var(--accent-color, var(--accent));
+  transition: width 0.4s cubic-bezier(0.25,1,0.5,1);
+  box-shadow: 0 0 10px var(--accent-color, var(--accent));
+}
+.card:hover .accentBar { width: 100%; }
+
+/* Modal */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.92);
+  backdrop-filter: blur(12px);
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modalInner {
+  width: 100%;
+  max-width: 900px;
+  position: relative;
+}
+.closeBtn {
+  position: absolute;
+  top: -44px; right: 0;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--white);
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s, color 0.2s;
+}
+.closeBtn:hover { border-color: var(--accent); color: var(--accent); }
+
+.iframe {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: none;
+  border-radius: 4px;
+}

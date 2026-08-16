@@ -1,0 +1,176 @@
+.section {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 120px 40px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--dark) 0%, var(--near-black) 100%);
+}
+.section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 700px 500px at 20% 60%, rgba(153,153,255,0.06) 0%, transparent 70%);
+}
+
+.sectionNum {
+  font-family: var(--font-display);
+  font-size: clamp(120px, 18vw, 240px);
+  color: rgba(255,255,255,0.025);
+  position: absolute;
+  top: 40px; right: -20px;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.inner {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 80px;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 5px;
+  color: #9999FF;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(52px, 6vw, 88px);
+  line-height: 0.9;
+  margin-bottom: 20px;
+}
+.titleAccent {
+  font-family: var(--font-italic);
+  font-style: italic;
+  color: #9999FF;
+}
+.sub {
+  font-size: 15px;
+  color: var(--white-dim);
+  font-weight: 300;
+  line-height: 1.8;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 32px 28px 28px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s ease;
+  perspective: 800px;
+}
+.card:hover {
+  border-color: var(--tool-color);
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.iconWrap {
+  display: inline-block;
+}
+
+.officialLogo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+}
+
+.categoryBadge {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--tool-color);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 100px;
+  padding: 4px 10px;
+}
+
+.toolName {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 0.3px;
+  margin-bottom: 10px;
+}
+.toolDesc {
+  font-size: 13px;
+  color: var(--white-dim);
+  line-height: 1.7;
+  font-weight: 300;
+  margin-bottom: 28px;
+}
+
+.barWrap { margin-top: auto; }
+.barLabel {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--white-dim);
+  margin-bottom: 8px;
+}
+.barLabel span:last-child {
+  color: var(--tool-color);
+  font-weight: 600;
+}
+.barTrack {
+  height: 3px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.barFill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--tool-color);
+  box-shadow: 0 0 10px var(--tool-color);
+}
+
+.cardGlow {
+  position: absolute;
+  bottom: -60px; right: -60px;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--tool-color) 0%, transparent 70%);
+  opacity: 0.07;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.card:hover .cardGlow { opacity: 0.14; }
+
+@media (max-width: 1000px) {
+  .inner { grid-template-columns: 1fr; gap: 50px; }
+}
+@media (max-width: 700px) {
+  .cards { grid-template-columns: 1fr; }
+}
