@@ -17,7 +17,11 @@
   --font-italic:  'Playfair Display', serif;
 }
 
-html { scroll-behavior: auto; }   /* Lenis handles smooth scroll */
+html {
+  scroll-behavior: auto;
+  overflow-x: hidden;
+  width: 100%;
+}
 
 body {
   background: var(--black);
@@ -26,7 +30,14 @@ body {
   font-size: 16px;
   line-height: 1.6;
   overflow-x: hidden;
-  cursor: none;              /* custom cursor */
+  width: 100%;
+  cursor: none;              /* custom cursor for desktop */
+}
+
+/* Prevent body scroll when mobile menu drawer is open */
+body.menu-open {
+  overflow: hidden !important;
+  touch-action: none;
 }
 
 /* ─── CUSTOM CURSOR ─────────────────────────────────────────────────── */
@@ -58,6 +69,17 @@ body {
   border-color: var(--accent);
 }
 
+/* Hide custom cursor on touch/mobile devices */
+@media (hover: none), (pointer: coarse) {
+  body {
+    cursor: auto !important;
+  }
+  .cursor-dot,
+  .cursor-ring {
+    display: none !important;
+  }
+}
+
 /* ─── SCROLL PROGRESS BAR ───────────────────────────────────────────── */
 .scroll-progress {
   position: fixed;
@@ -79,6 +101,29 @@ body {
   color: var(--white-dim);
   z-index: 900;
   text-transform: uppercase;
+  transition: opacity 0.3s ease;
+}
+
+/* Hide right-side nav dots on mobile screens */
+@media (max-width: 768px) {
+  .nav-dots-container {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .scene-label {
+    top: auto;
+    bottom: 16px;
+    left: 16px;
+    font-size: 9px;
+    letter-spacing: 2px;
+    background: rgba(10, 10, 10, 0.7);
+    backdrop-filter: blur(8px);
+    padding: 4px 10px;
+    border-radius: 100px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
 }
 
 /* ─── GRAIN OVERLAY ─────────────────────────────────────────────────── */
@@ -92,6 +137,13 @@ body {
   z-index: 9997;
   animation: grainShift 0.4s steps(1) infinite;
 }
+
+@media (prefers-reduced-motion: reduce), (max-width: 768px) {
+  .grain-overlay {
+    animation: none;
+  }
+}
+
 @keyframes grainShift {
   0%   { transform: translate(0,0) }
   25%  { transform: translate(-2%,-1%) }
@@ -115,3 +167,4 @@ body {
   user-select: none;
   position: absolute;
 }
+

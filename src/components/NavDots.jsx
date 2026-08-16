@@ -21,7 +21,7 @@ export default function NavDots() {
   }, [])
 
   return (
-    <nav style={{
+    <nav className="nav-dots-container" style={{
       position:'fixed', right:28, top:'50%',
       transform:'translateY(-50%)',
       display:'flex', flexDirection:'column', gap:14,

@@ -7,6 +7,7 @@ import Cursor        from './components/Cursor'
 import ScrollProgress from './components/ScrollProgress'
 import SceneLabel    from './components/SceneLabel'
 import NavDots       from './components/NavDots'
+import Header        from './components/Header'
 
 // Sections / scenes
 import Hero       from './sections/Hero'
@@ -24,8 +25,10 @@ export default function App() {
     <>
       {/* ── Global chrome ─────────────────────────────── */}
       <div className="grain-overlay" aria-hidden />
+      <Header />
       <Cursor />
       <ScrollProgress />
+      <SceneLabel />
       <NavDots />
 
       {/* ── Scenes ────────────────────────────────────── */}

@@ -169,8 +169,25 @@
 .card:hover .cardGlow { opacity: 0.14; }
 
 @media (max-width: 1000px) {
-  .inner { grid-template-columns: 1fr; gap: 50px; }
+  .section { padding: 70px 16px; }
+  .inner { grid-template-columns: 1fr; gap: 40px; }
 }
-@media (max-width: 700px) {
-  .cards { grid-template-columns: 1fr; }
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .cards { grid-template-columns: repeat(2, 1fr); gap: 16px; }
 }
+
+@media (max-width: 600px) {
+  .cards { grid-template-columns: 1fr; gap: 16px; }
+  .card { padding: 24px 20px; }
+}
+
+@media (max-width: 480px) {
+  .section { padding: 60px 12px; }
+  .card { padding: 20px 16px; border-radius: 12px; }
+  .toolName { font-size: 19px; }
+  .toolDesc { font-size: 12.5px; margin-bottom: 20px; }
+  .categoryBadge { font-size: 9px; padding: 3px 8px; }
+  .officialLogo { width: 42px; height: 42px; }
+}
+

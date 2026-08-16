@@ -1,5 +1,6 @@
 .depth-text {
   display: inline-block;
+  max-width: 100%;
   perspective: var(--depth-text-perspective);
   perspective-origin: 50% 48%;
   isolation: isolate;

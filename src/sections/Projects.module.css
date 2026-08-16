@@ -116,10 +116,57 @@
 }
 
 @media (max-width: 900px) {
-  .grid { grid-template-columns: 1fr; }
-  .driveBtn { padding: 18px 20px; }
-  .driveBtnContent { font-size: 14px; gap: 10px; }
+  .section {
+    padding: 70px 16px;
+  }
+  .header {
+    margin-bottom: 36px;
+  }
+  .eyebrow {
+    font-size: 13px;
+    letter-spacing: 4px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .driveBtn {
+    padding: 16px 18px;
+    gap: 12px;
+  }
+  .driveBtnContent {
+    font-size: 13px;
+    letter-spacing: 1px;
+    gap: 10px;
+    line-height: 1.35;
+  }
+  .driveBtnContent svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+  }
 }
+
+@media (max-width: 480px) {
+  .section {
+    padding: 60px 12px;
+  }
+  .driveBtn {
+    flex-direction: row;
+    align-items: center;
+    padding: 14px 14px;
+    border-radius: 12px;
+  }
+  .driveBtnContent {
+    font-size: 11.5px;
+    letter-spacing: 0.8px;
+  }
+  .driveArrow {
+    font-size: 20px;
+  }
+}
+
 @media (min-width: 901px) and (max-width: 1100px) {
   .grid { grid-template-columns: repeat(3, 1fr); }
 }
+

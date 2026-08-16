@@ -110,6 +110,8 @@
   font-size: 13px;
   font-weight: 400;
   color: var(--white);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .cardArrow {
@@ -122,6 +124,14 @@
   transition: opacity 0.3s, transform 0.3s;
 }
 .card:hover .cardArrow { opacity: 1; transform: translateX(0); }
+
+/* Touch device arrow defaults */
+@media (hover: none), (max-width: 768px) {
+  .cardArrow {
+    opacity: 0.8 !important;
+    transform: translateX(0) !important;
+  }
+}
 
 .cardGlow {
   position: absolute;
@@ -144,8 +154,18 @@
 }
 
 @media (max-width: 900px) {
-  .grid { grid-template-columns: repeat(2,1fr); }
+  .section { padding: 70px 16px 50px; }
+  .inner { gap: 40px; }
+  .grid { grid-template-columns: repeat(2,1fr); gap: 12px; }
+  .sub { font-size: 15px; }
 }
+
 @media (max-width: 500px) {
-  .grid { grid-template-columns: 1fr; }
+  .section { padding: 60px 12px 40px; }
+  .grid { grid-template-columns: 1fr; gap: 12px; }
+  .card { padding: 20px 16px; border-radius: 12px; }
+  .cardArrow { top: 20px; right: 18px; }
+  .sub { font-size: 14px; line-height: 1.6; }
+  .credit { font-size: 10.5px; letter-spacing: 2px; }
 }
+

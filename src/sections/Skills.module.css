@@ -116,6 +116,27 @@
   text-align: right;
 }
 
-@media (max-width: 900px) {
-  .inner { grid-template-columns: 1fr; gap: 50px; }
+/* Touch device arrow defaults */
+@media (hover: none), (max-width: 768px) {
+  .rowArrow {
+    opacity: 0.8 !important;
+    transform: translateX(0) !important;
+    color: var(--sk-color) !important;
+  }
 }
+
+@media (max-width: 900px) {
+  .section { padding: 70px 16px; }
+  .inner { grid-template-columns: 1fr; gap: 36px; }
+  .row { padding: 20px 0; }
+  .rowLabel { font-size: clamp(18px, 4vw, 24px); }
+}
+
+@media (max-width: 480px) {
+  .section { padding: 60px 12px; }
+  .row { padding: 16px 0; gap: 10px; }
+  .rowLabel { font-size: clamp(15px, 4.5vw, 20px); letter-spacing: 0.2px; }
+  .rowNum { font-size: 9.5px; min-width: 20px; }
+  .rowArrow { font-size: 16px; min-width: 18px; }
+}
+

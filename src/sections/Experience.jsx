@@ -74,6 +74,56 @@ export default function Experience() {
   const inView = useInView(sectionRef, { once: true, margin: '-10%' })
   const [activeIdx, setActiveIdx] = useState(0)
 
+  const [carouselConfig, setCarouselConfig] = useState({
+    cardWidth: 520,
+    cardHeight: 560,
+    depth: 180,
+    spread: 70,
+    visibleCards: 3,
+  })
+
+  useEffect(() => {
+    const handleResize = () => {
+      const w = window.innerWidth
+      if (w <= 480) {
+        setCarouselConfig({
+          cardWidth: Math.min(300, w - 32),
+          cardHeight: 470,
+          depth: 60,
+          spread: 20,
+          visibleCards: 2,
+        })
+      } else if (w <= 768) {
+        setCarouselConfig({
+          cardWidth: Math.min(380, w - 48),
+          cardHeight: 500,
+          depth: 100,
+          spread: 35,
+          visibleCards: 2,
+        })
+      } else if (w <= 1024) {
+        setCarouselConfig({
+          cardWidth: 440,
+          cardHeight: 530,
+          depth: 140,
+          spread: 50,
+          visibleCards: 3,
+        })
+      } else {
+        setCarouselConfig({
+          cardWidth: 520,
+          cardHeight: 560,
+          depth: 180,
+          spread: 70,
+          visibleCards: 3,
+        })
+      }
+    }
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
   const currentExp = EXPERIENCES[activeIdx]
 
   // Map 3 chapters into carousel render items
@@ -160,7 +210,7 @@ export default function Experience() {
                     depth={2.2}
                     faceColor="#ffffff"
                     depthColor={currentExp.accent}
-                    fontSize="clamp(2.6rem, 5.5vw, 4.4rem)"
+                    fontSize="clamp(2.1rem, 5.5vw, 4.4rem)"
                     fontWeight={900}
                   />
                 </div>
@@ -175,14 +225,14 @@ export default function Experience() {
           <div className={styles.carouselStage}>
             <DepthCarousel
               items={carouselItems}
-              cardWidth={520}
-              cardHeight={560}
-              depth={180}
-              spread={70}
+              cardWidth={carouselConfig.cardWidth}
+              cardHeight={carouselConfig.cardHeight}
+              depth={carouselConfig.depth}
+              spread={carouselConfig.spread}
               tilt={14}
               tiltDirection="right"
               perspective={1400}
-              visibleCards={3}
+              visibleCards={carouselConfig.visibleCards}
               falloff={0.2}
               blur={4}
               autoplay={true}
