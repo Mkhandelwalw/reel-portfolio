@@ -2,6 +2,7 @@ import { motion, useInView, AnimatePresence } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import DepthText from '../components/DepthText'
 import DepthCarousel from '../components/DepthCarousel'
+import useDeviceTier from '../hooks/useDeviceTier'
 import styles from './Experience.module.css'
 
 const EXPERIENCES = [
@@ -73,6 +74,7 @@ export default function Experience() {
   const sectionRef = useRef(null)
   const inView = useInView(sectionRef, { once: true, margin: '-10%' })
   const [activeIdx, setActiveIdx] = useState(0)
+  const tier = useDeviceTier()
 
   const [carouselConfig, setCarouselConfig] = useState({
     cardWidth: 520,
@@ -85,21 +87,23 @@ export default function Experience() {
   useEffect(() => {
     const handleResize = () => {
       const w = window.innerWidth
+      // Low-end devices: no carousel at all
+      if (tier === 'low') return
       if (w <= 480) {
         setCarouselConfig({
           cardWidth: Math.min(300, w - 32),
           cardHeight: 470,
-          depth: 60,
-          spread: 20,
-          visibleCards: 2,
+          depth: tier === 'medium' ? 0 : 60,
+          spread: tier === 'medium' ? 0 : 20,
+          visibleCards: 1,
         })
       } else if (w <= 768) {
         setCarouselConfig({
           cardWidth: Math.min(380, w - 48),
           cardHeight: 500,
-          depth: 100,
-          spread: 35,
-          visibleCards: 2,
+          depth: tier === 'medium' ? 0 : 100,
+          spread: tier === 'medium' ? 0 : 35,
+          visibleCards: tier === 'medium' ? 1 : 2,
         })
       } else if (w <= 1024) {
         setCarouselConfig({
@@ -122,7 +126,7 @@ export default function Experience() {
     handleResize()
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
-  }, [])
+  }, [tier])
 
   const currentExp = EXPERIENCES[activeIdx]
 
@@ -179,6 +183,92 @@ export default function Experience() {
     )
   }))
 
+  // ─── LOW-END: Flat accordion card list, zero GSAP/3D ────────────────────────
+  if (tier === 'low') {
+    return (
+      <section id="experience" className={styles.section} ref={sectionRef}>
+        <div className={styles.inner} style={{ gridTemplateColumns: '1fr', gap: 24 }}>
+          <div style={{ textAlign: 'center', paddingBottom: 16 }}>
+            <p className={styles.eyebrow}>THE JOURNEY</p>
+            <h2 style={{
+              fontFamily: 'var(--font-display)',
+              fontSize: 'clamp(2rem, 8vw, 3.5rem)',
+              color: '#fff',
+              lineHeight: 1.1,
+              margin: '12px 0'
+            }}>
+              {currentExp.chapterTitle}
+            </h2>
+            <p className={styles.sub}>{currentExp.chapterSub}</p>
+          </div>
+
+          {/* Simple chapter tab buttons */}
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 16 }}>
+            {EXPERIENCES.map((exp, i) => (
+              <button
+                key={exp.id}
+                onClick={() => setActiveIdx(i)}
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: 12,
+                  letterSpacing: 2,
+                  padding: '8px 16px',
+                  borderRadius: 4,
+                  border: '1px solid',
+                  borderColor: i === activeIdx ? exp.accent : 'rgba(255,255,255,0.15)',
+                  background: i === activeIdx ? `${exp.accent}18` : 'transparent',
+                  color: i === activeIdx ? exp.accent : 'rgba(255,255,255,0.5)',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                }}
+              >
+                {exp.chapterNum}
+              </button>
+            ))}
+          </div>
+
+          {/* Flat card */}
+          <div
+            className={`${styles.card} ${styles.cardActive}`}
+            style={{ '--card-accent': currentExp.accent, margin: '0 auto', maxWidth: 500, width: '100%' }}
+          >
+            <div className={styles.cardHeader}>
+              <div>
+                <div className={styles.chTag}>{currentExp.chapterNum}</div>
+                <h3 className={styles.title}>{currentExp.title}</h3>
+                <p className={styles.company}>{currentExp.company}</p>
+              </div>
+              <div className={styles.periodCol}>
+                <span className={styles.period}>{currentExp.period}</span>
+                <span className={`${styles.statusPill} ${currentExp.isCurrent ? styles.statusCurrent : ''}`}>
+                  {currentExp.status}
+                </span>
+              </div>
+            </div>
+            <div className={styles.body}>
+              {currentExp.paragraphs.map((p, i) => <p key={i} className={styles.paragraph}>{p}</p>)}
+            </div>
+            <div className={styles.tagsGroup}>
+              <p className={styles.tagsLabel}>TAGS</p>
+              <div className={styles.tags}>
+                {currentExp.tags.map(t => <span key={t} className={styles.tag}>{t}</span>)}
+              </div>
+            </div>
+            <div className={styles.highlightsRow}>
+              {currentExp.highlights.map(h => (
+                <div key={h.label} className={styles.highlightItem}>
+                  <span className={styles.highlightVal} style={{ color: currentExp.accent }}>{h.val}</span>
+                  <span className={styles.highlightLabel}>{h.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  // ─── MEDIUM / HIGH: carousel (depth=0 for medium) ───────────────────────────
   return (
     <section id="experience" className={styles.section} ref={sectionRef}>
       <span className={`${styles.sectionNum} section-num`}>02</span>

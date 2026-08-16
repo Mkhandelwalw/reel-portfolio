@@ -6,6 +6,11 @@ export default function useLenis() {
   const lenisRef = useRef(null)
 
   useEffect(() => {
+    // Skip Lenis on ALL touch devices — native momentum scroll is faster
+    // and the RAF loop fights the browser's own touch-scroll compositor.
+    const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches
+    if (isTouch) return
+
     let lenis
     let rafId
 

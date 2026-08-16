@@ -168,3 +168,80 @@ body.menu-open {
   position: absolute;
 }
 
+/* ─── MOBILE PERFORMANCE ─────────────────────────────────────────────
+   Kill expensive GPU properties on ALL touch/mobile devices.
+   ─────────────────────────────────────────────────────────────────── */
+
+/* Any touch-primary device (phones + tablets) */
+@media (hover: none) and (pointer: coarse) {
+  * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    will-change: auto !important;
+  }
+  [class*="blob"] {
+    animation: none !important;
+  }
+}
+
+/* Typical phone screen sizes */
+@media (max-width: 768px) {
+  * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    will-change: auto !important;
+  }
+  [class*="blob"] { animation: none !important; }
+
+  /* content-visibility: auto skips rendering off-screen sections
+     until the user scrolls near them — huge first-paint speedup */
+  main > section:not(#hero) {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 600px;
+  }
+}
+
+/* ─── BUDGET PHONE (≤480px) ─────────────────────────────────────────
+   Realme C / Narzo / Moto E / Redmi A series.
+   Kill ALL CSS transitions and animations to prevent jank.
+   The JS tier detection handles animation-level decisions,
+   this is the CSS safety net.
+   ─────────────────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  * {
+    transition-duration: 0.15s !important; /* allow only instant-feel taps */
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  /* Keep badge pulse and scroll-hint subtle — re-allow them */
+  [class*="badgeDot"],
+  [class*="scrollLine"] {
+    animation: none !important;
+  }
+
+  /* Reduce border-radius to avoid sub-pixel AA cost on cheap GPUs */
+  [class*="floatingCard"],
+  [class*="card"],
+  [class*="imgFrame"] {
+    border-radius: 12px !important;
+  }
+
+  /* Simpler shadow = fewer composited layers */
+  [class*="floatingCard"] {
+    box-shadow: 0 4px 24px rgba(0,0,0,0.6) !important;
+  }
+}
+
+/* ─── REDUCED MOTION (accessibility + slow devices) ─────────────────
+   Respects OS-level "reduce motion" setting — works on
+   Android Accessibility > Remove Animations.
+   ─────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
