@@ -400,9 +400,12 @@
   .satBottomRight { right: -10px; }
 }
 
+
 @media (max-width: 768px) {
   .heroStage {
     padding: 90px 16px 50px;
+    perspective: none;
+    overflow-x: hidden;
   }
   .blob1, .blob2, .blob3 {
     width: 320px;
@@ -411,6 +414,12 @@
   .floatingCard {
     padding: 32px 20px;
     border-radius: 20px;
+    transform: none !important;
+    transform-style: flat !important;
+    will-change: auto;
+  }
+  .cardShine {
+    display: none;
   }
   .satellite {
     display: none;
@@ -419,10 +428,17 @@
     grid-template-columns: 1fr;
     gap: 32px;
     text-align: center;
+    transform-style: flat;
   }
   .imgCol {
     max-width: 220px;
     margin: 0 auto;
+    transform: none !important;
+    transform-style: flat !important;
+  }
+  .textCol {
+    transform: none !important;
+    transform-style: flat !important;
   }
   .eyebrow {
     justify-content: center;
@@ -454,6 +470,7 @@
     font-size: 14px;
   }
 }
+
 
 @media (max-width: 480px) {
   .heroStage {

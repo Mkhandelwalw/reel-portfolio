@@ -1,5 +1,5 @@
 import { motion, useInView, AnimatePresence } from 'framer-motion'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import DepthText from '../components/DepthText'
 import DepthCarousel from '../components/DepthCarousel'
 import styles from './Experience.module.css'

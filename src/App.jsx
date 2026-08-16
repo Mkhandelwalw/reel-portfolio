@@ -5,8 +5,7 @@ import useLenis from './hooks/useLenis'
 // Chrome elements
 import Cursor        from './components/Cursor'
 import ScrollProgress from './components/ScrollProgress'
-import SceneLabel    from './components/SceneLabel'
-import NavDots       from './components/NavDots'
+
 import Header        from './components/Header'
 
 // Sections / scenes
@@ -28,8 +27,7 @@ export default function App() {
       <Header />
       <Cursor />
       <ScrollProgress />
-      <SceneLabel />
-      <NavDots />
+
 
       {/* ── Scenes ────────────────────────────────────── */}
       <main>

@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import DepthText from '../components/DepthText'
 import MaskedHeading from '../components/MaskedHeading'
@@ -42,6 +42,16 @@ const scalePop = {
 export default function Hero() {
   const cardRef = useRef(null)
 
+  // Detect mobile to skip 3D effects
+  const [isMobile, setIsMobile] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 768px)')
+    setIsMobile(mq.matches)
+    const handler = (e) => setIsMobile(e.matches)
+    mq.addEventListener('change', handler)
+    return () => mq.removeEventListener('change', handler)
+  }, [])
+
   // Mouse position values normalized between -0.5 and 0.5
   const x = useMotionValue(0)
   const y = useMotionValue(0)
@@ -66,7 +76,7 @@ export default function Hero() {
   const shineSpotY = useTransform(mouseY, [-0.5, 0.5], [15, 85])
 
   const handleMouseMove = (e) => {
-    if (!cardRef.current) return
+    if (!cardRef.current || isMobile) return
     const rect = cardRef.current.getBoundingClientRect()
     const width = rect.width
     const height = rect.height
@@ -155,7 +165,7 @@ export default function Hero() {
             <motion.div
               variants={scalePop}
               className={styles.imgCol}
-              style={{ translateZ: '45px' }}
+              style={isMobile ? {} : { translateZ: '45px' }}
             >
               <div className={styles.imgFrame}>
                 <img
@@ -171,7 +181,7 @@ export default function Hero() {
               {/* Status Badge */}
               <motion.div
                 className={styles.badge}
-                style={{ translateZ: '65px' }}
+                style={isMobile ? {} : { translateZ: '65px' }}
                 animate={{ y: [0, -5, 0] }}
                 transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
               >
@@ -181,7 +191,7 @@ export default function Hero() {
             </motion.div>
 
             {/* Right: Text & Actions */}
-            <div className={styles.textCol} style={{ translateZ: '35px' }}>
+            <div className={styles.textCol} style={isMobile ? {} : { translateZ: '35px' }}>
               <motion.p variants={itemFadeUp} className={styles.eyebrow}>
                 AI Video Specialist &amp; Creative Manager
               </motion.p>

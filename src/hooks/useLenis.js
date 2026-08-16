@@ -6,21 +6,31 @@ export default function useLenis() {
   const lenisRef = useRef(null)
 
   useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.4,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      direction: 'vertical',
-      smooth: true,
-    })
-    lenisRef.current = lenis
+    let lenis
+    let rafId
 
-    function raf(time) {
-      lenis.raf(time)
-      requestAnimationFrame(raf)
+    try {
+      lenis = new Lenis({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      })
+      lenisRef.current = lenis
+
+      function raf(time) {
+        if (lenis) {
+          lenis.raf(time)
+          rafId = requestAnimationFrame(raf)
+        }
+      }
+      rafId = requestAnimationFrame(raf)
+    } catch (err) {
+      console.warn('Lenis initialization warning:', err)
     }
-    requestAnimationFrame(raf)
 
-    return () => lenis.destroy()
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId)
+      if (lenis) lenis.destroy()
+    }
   }, [])
 
   return lenisRef
