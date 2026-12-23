@@ -121,15 +121,9 @@ const DepthText = ({
     };
 
     applyTransform();
-    // Only animate while the text is on screen
-    const visibility = new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(frameId);
-      if (entry.isIntersecting) frameId = requestAnimationFrame(tick);
-    });
-    visibility.observe(root);
+    frameId = requestAnimationFrame(tick);
 
     return () => {
-      visibility.disconnect();
       if (canTrackPointer) {
         window.removeEventListener('pointermove', handlePointerMove);
         window.removeEventListener('pointerleave', handlePointerLeave);

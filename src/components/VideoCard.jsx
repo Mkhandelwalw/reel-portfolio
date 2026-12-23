@@ -1,5 +1,6 @@
-// VideoCard.jsx — individual video card with lightbox-style iframe embed
+// VideoCard.jsx — individual video card with lightbox player
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import styles from './VideoCard.module.css'
 
@@ -43,7 +44,7 @@ export default function VideoCard({ video }) {
       </div>
 
       {/* Lightbox modal */}
-      <AnimatePresence>
+      {createPortal(<AnimatePresence>
         {playing && (
           <motion.div
             className={styles.modal}
@@ -62,21 +63,19 @@ export default function VideoCard({ video }) {
               onClick={e => e.stopPropagation()}
             >
               <button className={styles.closeBtn} onClick={() => setPlaying(false)}>✕</button>
-              <iframe
-                src={
-                  video.src.includes('drive.google.com')
-                    ? (video.src.includes('/preview') ? video.src : video.src.replace(/\/view.*/, '/preview'))
-                    : (video.src.includes('?') ? `${video.src}&autoplay=1` : `${video.src}?autoplay=1`)
-                }
-                title={video.title}
-                className={styles.iframe}
-                allow="autoplay; fullscreen"
-                allowFullScreen
+              <video
+                src={video.src}
+                poster={video.thumb}
+                className={styles.video}
+                style={{ aspectRatio: video.ratio }}
+                controls
+                autoPlay
+                playsInline
               />
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </>
   )
 }

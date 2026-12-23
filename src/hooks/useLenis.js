@@ -1,36 +1,42 @@
-// Smooth scrolling on desktop. Touch devices and reduced-motion users keep native scroll.
-import { useEffect } from 'react'
+// useLenis.js — initialises Lenis smooth scroll and returns the instance
+import { useEffect, useRef } from 'react'
 import Lenis from '@studio-freight/lenis'
 
-let lenis = null
-
-/** Scroll to a section id, or to a pixel offset. */
-export function scrollToTarget(target, { immediate = false } = {}) {
-  const el = typeof target === 'string' ? document.getElementById(target) : null
-  if (typeof target === 'string' && !el) return
-  if (lenis) {
-    lenis.scrollTo(el ?? target, { immediate })
-    return
-  }
-  const calm = immediate || window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const behavior = calm ? 'auto' : 'smooth'
-  if (el) el.scrollIntoView({ behavior })
-  else window.scrollTo({ top: target, behavior })
-}
-
 export default function useLenis() {
-  useEffect(() => {
-    if (window.matchMedia('(hover: none) and (pointer: coarse), (prefers-reduced-motion: reduce)').matches) return
+  const lenisRef = useRef(null)
 
-    lenis = new Lenis({ duration: 1 })
-    let rafId = requestAnimationFrame(function raf(time) {
-      lenis?.raf(time)
+  useEffect(() => {
+    // Skip Lenis on ALL touch devices — native momentum scroll is faster
+    // and the RAF loop fights the browser's own touch-scroll compositor.
+    const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches
+    if (isTouch) return
+
+    let lenis
+    let rafId
+
+    try {
+      lenis = new Lenis({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      })
+      lenisRef.current = lenis
+
+      function raf(time) {
+        if (lenis) {
+          lenis.raf(time)
+          rafId = requestAnimationFrame(raf)
+        }
+      }
       rafId = requestAnimationFrame(raf)
-    })
+    } catch (err) {
+      console.warn('Lenis initialization warning:', err)
+    }
+
     return () => {
-      cancelAnimationFrame(rafId)
-      lenis?.destroy()
-      lenis = null
+      if (rafId) cancelAnimationFrame(rafId)
+      if (lenis) lenis.destroy()
     }
   }, [])
+
+  return lenisRef
 }
