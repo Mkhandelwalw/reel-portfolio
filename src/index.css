@@ -31,7 +31,6 @@ body {
   line-height: 1.6;
   overflow-x: hidden;
   width: 100%;
-  cursor: none;              /* custom cursor for desktop */
 }
 
 /* Prevent body scroll when mobile menu drawer is open */
@@ -41,17 +40,12 @@ body.menu-open {
 }
 
 /* ─── CUSTOM CURSOR ─────────────────────────────────────────────────── */
-.cursor-dot {
-  width: 8px; height: 8px;
-  background: var(--accent);
-  border-radius: 50%;
-  position: fixed;
-  top: 0; left: 0;
-  pointer-events: none;
-  z-index: 9999;
-  transform: translate(-50%,-50%);
-  transition: transform 0.08s ease;
-  mix-blend-mode: difference;
+/* The dot is a real cursor image, so it moves exactly with the mouse */
+@media (hover: hover) and (pointer: fine) {
+  *, *::before, *::after {
+    cursor: url('/cursor.png') 16 16, auto !important;
+    cursor: image-set(url('/cursor.png') 1x, url('/cursor@2x.png') 2x) 16 16, auto !important;
+  }
 }
 .cursor-ring {
   width: 36px; height: 36px;
@@ -61,8 +55,8 @@ body.menu-open {
   top: 0; left: 0;
   pointer-events: none;
   z-index: 9998;
-  transform: translate(-50%,-50%);
-  transition: transform 0.18s ease, width 0.25s ease, height 0.25s ease, border-color 0.25s ease;
+  opacity: 0;
+  transition: width 0.2s ease, height 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
 }
 .cursor-ring.hovering {
   width: 60px; height: 60px;
@@ -71,10 +65,6 @@ body.menu-open {
 
 /* Hide custom cursor on touch/mobile devices */
 @media (hover: none), (pointer: coarse) {
-  body {
-    cursor: auto !important;
-  }
-  .cursor-dot,
   .cursor-ring {
     display: none !important;
   }

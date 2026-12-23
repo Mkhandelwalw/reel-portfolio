@@ -1,0 +1,51 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(160deg, #0a0c12 0%, #07080b 45%, #0b0910 100%);
+}
+
+/* Plain gradients that only move with transform, so scrolling stays smooth */
+.glow {
+  position: absolute;
+  width: 90vmax;
+  height: 90vmax;
+  border-radius: 50%;
+}
+.lime {
+  top: -48vmax;
+  right: -30vmax;
+  background: radial-gradient(circle, rgba(232, 255, 71, 0.15) 0%, rgba(232, 255, 71, 0.05) 35%, transparent 65%);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.blue {
+  bottom: -46vmax;
+  left: -34vmax;
+  background: radial-gradient(circle, rgba(0, 170, 255, 0.22) 0%, rgba(0, 170, 255, 0.07) 38%, transparent 66%);
+  animation: drift 32s ease-in-out infinite alternate-reverse;
+}
+.pink {
+  bottom: -58vmax;
+  right: -34vmax;
+  background: radial-gradient(circle, rgba(255, 77, 109, 0.16) 0%, rgba(255, 77, 109, 0.05) 38%, transparent 65%);
+  animation: drift 38s ease-in-out infinite alternate;
+}
+
+/* Small squares with a brighter line every fifth, like an editing grid */
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+  background-size: 240px 240px, 240px 240px, 48px 48px, 48px 48px;
+}
+
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(9vmax, 7vmax, 0) scale(1.12); }
+}

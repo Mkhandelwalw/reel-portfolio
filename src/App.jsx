@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import useLenis from './hooks/useLenis'
 
 // Chrome elements
+import Backdrop      from './components/Backdrop'
 import Cursor        from './components/Cursor'
 import ScrollProgress from './components/ScrollProgress'
 
@@ -23,6 +24,7 @@ export default function App() {
   return (
     <>
       {/* ── Global chrome ─────────────────────────────── */}
+      <Backdrop />
       <div className="grain-overlay" aria-hidden />
       <Header />
       <Cursor />

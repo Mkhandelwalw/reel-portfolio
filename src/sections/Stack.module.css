@@ -1,11 +1,11 @@
+/* Registered so the glow can glide between cells */
+@property --x { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --y { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
 .section {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
   padding: 120px 40px;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(180deg, var(--dark) 0%, var(--near-black) 100%);
 }
 .section::before {
   content: '';
@@ -29,165 +29,104 @@
   max-width: 1200px;
   width: 100%;
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: 300px 1fr;
-  gap: 80px;
-  align-items: center;
   position: relative;
   z-index: 2;
 }
 
 .eyebrow {
   font-family: var(--font-display);
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 5px;
   color: #9999FF;
   text-transform: uppercase;
   margin-bottom: 16px;
 }
-.title {
-  font-family: var(--font-display);
-  font-size: clamp(52px, 6vw, 88px);
-  line-height: 0.9;
-  margin-bottom: 20px;
-}
-.titleAccent {
-  font-family: var(--font-italic);
-  font-style: italic;
-  color: #9999FF;
-}
-.sub {
-  font-size: 15px;
-  color: var(--white-dim);
-  font-weight: 300;
-  line-height: 1.8;
-}
+.heading { margin-bottom: 48px; }
 
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 32px 28px 28px;
+/* ── Logo grid ──
+   The lines are the gaps between cells, so a light behind the grid makes the lines glow. */
+.space { perspective: 1200px; }
+.tools {
+  --glow: #00d4ff;
   position: relative;
-  overflow: hidden;
-  transition: border-color 0.3s ease;
-  perspective: 800px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1px;
+  padding: 1px;
+  list-style: none;
+  background:
+    radial-gradient(circle 280px at var(--x) var(--y), var(--glow), transparent),
+    rgba(255, 255, 255, 0.13);
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--ry, 0) * -9deg)) rotateY(calc(var(--rx, 0) * 9deg));
+  transition: --x 0.7s cubic-bezier(0.16, 1, 0.3, 1), --y 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s ease-out;
 }
-.card:hover {
-  border-color: var(--tool-color);
-}
+.tools[data-mouse='true'] { transition-duration: 0.12s, 0.12s, 0.35s; }
 
-.cardHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 20px;
+.cell {
+  position: relative;
+  height: 150px;
+  background: #0c0e13;
+  color: rgba(245, 245, 240, 0.7);
+  transform-style: preserve-3d;
+  transition: color 0.3s ease;
 }
-
-.iconWrap {
-  display: inline-block;
-}
-
-.officialLogo {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
-  padding: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
-}
-
-.categoryBadge {
-  font-family: var(--font-display);
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: var(--tool-color);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 100px;
-  padding: 4px 10px;
-}
-
-.toolName {
-  font-family: var(--font-display);
-  font-size: 22px;
-  letter-spacing: 0.3px;
-  margin-bottom: 10px;
-}
-.toolDesc {
-  font-size: 13px;
-  color: var(--white-dim);
-  line-height: 1.7;
-  font-weight: 300;
-  margin-bottom: 28px;
-}
-
-.barWrap { margin-top: auto; }
-.barLabel {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  letter-spacing: 1px;
-  color: var(--white-dim);
-  margin-bottom: 8px;
-}
-.barLabel span:last-child {
-  color: var(--tool-color);
-  font-weight: 600;
-}
-.barTrack {
-  height: 3px;
-  background: rgba(255,255,255,0.08);
-  border-radius: 2px;
-  overflow: hidden;
-}
-.barFill {
-  height: 100%;
-  border-radius: 2px;
-  background: var(--tool-color);
-  box-shadow: 0 0 10px var(--tool-color);
-}
-
-.cardGlow {
+/* Colour rises from the bottom of the active cell */
+.cell::before {
+  content: '';
   position: absolute;
-  bottom: -60px; right: -60px;
-  width: 180px; height: 180px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--tool-color) 0%, transparent 70%);
-  opacity: 0.07;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
+  inset: 0;
+  background: linear-gradient(to top, color-mix(in srgb, var(--tool-color) 34%, transparent), transparent 85%);
+  opacity: 0;
+  transform: scaleY(0.2);
+  transform-origin: bottom;
+  transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.card:hover .cardGlow { opacity: 0.14; }
+.cell[data-on='true'] { color: #fff; }
+.cell[data-on='true']::before { opacity: 1; transform: none; }
 
-@media (max-width: 1000px) {
+.enter { height: 100%; transform-style: preserve-3d; }
+.tool {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cell[data-on='true'] .tool { transform: translateZ(46px); }
+
+/* The logo is a cut-out filled with a colour */
+.logo {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  background: currentColor;
+  mask: var(--logo) center / contain no-repeat;
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
+}
+.cell[data-on='true'] .logo { background-color: var(--tool-color); transform: rotateY(360deg) scale(1.2); }
+
+@media (max-width: 1100px) {
+  .tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
   .section { padding: 70px 16px; }
-  .inner { grid-template-columns: 1fr; gap: 40px; }
+  .heading { margin-bottom: 32px; }
 }
+@media (max-width: 760px) {
+  .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cell { height: 92px; }
+  .tool { font-size: 17px; gap: 10px; }
+  .cell[data-on='true'] .tool { transform: translateZ(24px); }
+  .logo { width: 27px; height: 27px; }
 
-@media (min-width: 601px) and (max-width: 900px) {
-  .cards { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  /* index.css cuts transitions short on small phones; keep these few smooth */
+  .tools { transition-duration: 0.7s !important; }
+  .cell .logo, .cell .tool { transition-duration: 0.7s !important; }
 }
-
-@media (max-width: 600px) {
-  .cards { grid-template-columns: 1fr; gap: 16px; }
-  .card { padding: 24px 20px; }
-}
-
-@media (max-width: 480px) {
-  .section { padding: 60px 12px; }
-  .card { padding: 20px 16px; border-radius: 12px; }
-  .toolName { font-size: 19px; }
-  .toolDesc { font-size: 12.5px; margin-bottom: 20px; }
-  .categoryBadge { font-size: 9px; padding: 3px 8px; }
-  .officialLogo { width: 42px; height: 42px; }
-}
-

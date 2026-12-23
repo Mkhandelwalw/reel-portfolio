@@ -9,19 +9,7 @@
   perspective: 1200px;
 }
 
-/* Cybernetic 3D background grid & glow blobs */
-.bgGrid {
-  position: absolute;
-  inset: -100px;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 60px 60px;
-  mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 80%);
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 80%);
-  pointer-events: none;
-}
-
+/* Glow blobs */
 .blob1 {
   position: absolute;
   width: 700px;

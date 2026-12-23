@@ -4,11 +4,12 @@ import DepthText from '../components/DepthText'
 import styles from './Skills.module.css'
 
 const SKILLS = [
-  { label: 'High-End Motion Graphics', num: '01', accent: 'var(--accent)' },
-  { label: 'Short-Form Content Editing', num: '02', accent: 'var(--accent2)' },
-  { label: 'AI-Assisted Video Editing', num: '03', accent: 'var(--accent3)' },
-  { label: 'Motion Typography', num: '04', accent: '#bf5af2' },
-  { label: 'Social Media Video Optimisation', num: '05', accent: '#ff9f0a' },
+  { label: 'AI Filmmaking', note: 'Cinematic scenes made from a script and a prompt', accent: 'var(--accent)' },
+  { label: 'Creative Direction', note: 'One clear look and story, from first idea to final cut', accent: 'var(--accent3)' },
+  { label: 'Short-Form Storytelling', note: 'Hooks and pacing that keep people watching', accent: 'var(--accent2)' },
+  { label: 'Motion Design', note: 'Graphics and type that move with the story', accent: '#bf7bff' },
+  { label: 'Brand Campaigns', note: 'AI ads and brand deals that still feel like the creator', accent: '#ff9f0a' },
+  { label: 'Script to Screen', note: 'Writing, planning, production and edit in one place', accent: 'var(--accent)' },
 ]
 
 export default function Skills() {
@@ -53,11 +54,11 @@ export default function Skills() {
               style={{ '--sk-color': skill.accent }}
               initial={{ opacity: 0, x: 80 }}
               animate={inView ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.7, delay: 0.1 + i * 0.1, ease: [0.25, 1, 0.5, 1] }}
+              transition={{ duration: 0.7, delay: 0.1 + i * 0.09, ease: [0.25, 1, 0.5, 1] }}
               whileHover="hovered"
             >
               {/* Number */}
-              <span className={styles.rowNum}>{skill.num}</span>
+              <span className={styles.rowNum}>{String(i + 1).padStart(2, '0')}</span>
 
               {/* Label */}
               <motion.span
@@ -68,6 +69,7 @@ export default function Skills() {
               >
                 {skill.label}
               </motion.span>
+              <span className={styles.rowNote}>{skill.note}</span>
 
               {/* Fill line */}
               <motion.div

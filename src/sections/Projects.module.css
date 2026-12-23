@@ -2,7 +2,6 @@
   padding: 120px 40px;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(180deg, var(--near-black) 0%, var(--dark) 100%);
 }
 .section::before {
   content: '';
@@ -64,7 +63,60 @@
 .grid > * { grid-column: span 2; }
 .grid > :nth-child(-n + 2) { grid-column: span 3; }
 
-/* Drive Portfolio CTA */
+/* Full portfolio box */
+.more {
+  max-width: 1200px;
+  margin: 24px auto 0;
+  padding: 44px 48px;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  overflow: hidden;
+  border: 1px solid rgba(232, 255, 71, 0.35);
+  border-radius: 6px;
+  background: linear-gradient(110deg, rgba(232, 255, 71, 0.13), rgba(18, 20, 26, 0.92) 55%);
+  color: var(--white);
+  text-decoration: none;
+  transition: border-color 0.3s ease;
+}
+.more:hover { border-color: var(--accent); }
+.moreText { display: flex; flex-direction: column; align-items: flex-start; }
+.moreTitle {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1;
+}
+.moreSub { margin: 12px 0 26px; color: rgba(245, 245, 240, 0.72); }
+.moreBtn {
+  padding: 13px 24px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #0a0a0a;
+  font-family: var(--font-display);
+  font-size: 17px;
+  letter-spacing: 1.5px;
+}
+.moreStack { position: relative; flex: 0 0 360px; height: 180px; }
+.moreStack img {
+  position: absolute;
+  top: 0; left: 50%;
+  width: 128px; height: 180px;
+  margin-left: -64px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+  transition: transform 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.moreStack img:nth-child(1) { transform: translateX(-84px) rotate(-9deg); }
+.moreStack img:nth-child(2) { transform: translateX(84px) rotate(9deg); }
+.more:hover .moreStack img:nth-child(1) { transform: translateX(-108px) rotate(-12deg); }
+.more:hover .moreStack img:nth-child(2) { transform: translateX(108px) rotate(12deg); }
+
+/* Client profile button */
 .driveCtaArea {
   max-width: 1200px;
   margin: 40px auto 0;
@@ -119,6 +171,15 @@
 }
 
 @media (max-width: 900px) {
+  .more {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 28px;
+    padding: 28px 20px;
+  }
+  .moreStack { flex-basis: 150px; height: 150px; }
+  .moreStack img { width: 106px; height: 150px; margin-left: -53px; }
+  .moreBtn { width: 100%; text-align: center; }
   .section {
     padding: 70px 16px;
   }

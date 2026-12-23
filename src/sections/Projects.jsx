@@ -1,7 +1,6 @@
 import { motion, useInView } from 'framer-motion'
 import { useRef, useState } from 'react'
 import DepthText from '../components/DepthText'
-import DepthCarousel from '../components/DepthCarousel'
 import VideoCard from '../components/VideoCard'
 import styles from './Projects.module.css'
 
@@ -65,6 +64,9 @@ const VIDEOS = [
   },
 ]
 
+// Paste the public Google Drive folder link here. The live site hides the box while this is empty.
+const DRIVE_LINK = ''
+
 export default function Projects() {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, margin: '-10%' })
@@ -114,6 +116,31 @@ export default function Projects() {
           </motion.div>
         ))}
       </div>
+
+      {/* Full portfolio on Google Drive */}
+      {(DRIVE_LINK || import.meta.env.DEV) && (
+        <motion.a
+          className={styles.more}
+          href={DRIVE_LINK || undefined}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cursor
+          initial={{ opacity: 0, y: 40 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 0.4 }}
+        >
+          <span className={styles.moreText}>
+            <span className={styles.moreTitle}>More videos in my full portfolio</span>
+            <span className={styles.moreSub}>Browse the rest of my reels and AI videos on Google Drive</span>
+            <span className={styles.moreBtn}>Open full portfolio <span aria-hidden="true">→</span></span>
+          </span>
+          <span className={styles.moreStack} aria-hidden="true">
+            {[VIDEOS[2], VIDEOS[0], VIDEOS[1]].map((v) => (
+              <img key={v.id} src={v.thumb} alt="" loading="lazy" />
+            ))}
+          </span>
+        </motion.a>
+      )}
 
       {/* Client profile */}
       <motion.div

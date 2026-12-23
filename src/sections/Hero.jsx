@@ -182,7 +182,6 @@ export default function Hero() {
   return (
     <section id="hero" className={styles.heroStage}>
       {/* Background ambient lighting and 3D grid */}
-      <div className={styles.bgGrid} />
       <div className={styles.blob1} />
       <div className={styles.blob2} />
       <div className={styles.blob3} />
@@ -236,7 +235,7 @@ export default function Hero() {
           >
             <span className={styles.satIcon}>⚡</span>
             <div>
-              <div className={styles.satTitle}>200+ Videos</div>
+              <div className={styles.satTitle}>350+ Videos</div>
               <div className={styles.satSub}>Delivered Worldwide</div>
             </div>
           </motion.div>
