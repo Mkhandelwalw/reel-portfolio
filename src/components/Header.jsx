@@ -1,16 +1,9 @@
 // Header.jsx — Mobile navigation header with animated menu drawer
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { SECTIONS } from '../sections'
+import { scrollToTarget } from '../hooks/useLenis'
 import styles from './Header.module.css'
-
-const NAV_ITEMS = [
-  { id: 'hero',       num: '01', label: 'INTRO' },
-  { id: 'experience', num: '02', label: 'EXPERIENCE' },
-  { id: 'projects',   num: '03', label: 'PROJECTS' },
-  { id: 'stack',      num: '04', label: 'TOOLS' },
-  { id: 'skills',     num: '05', label: 'SKILLS' },
-  { id: 'contact',    num: '06', label: 'CONTACT' },
-]
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false)
@@ -21,10 +14,8 @@ export default function Header() {
 
   const handleNavClick = (id) => {
     setIsOpen(false)
-    const element = document.getElementById(id)
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
-    }
+    document.body.classList.remove('menu-open')
+    scrollToTarget(id)
   }
 
   // Prevent background scrolling when menu drawer is open
@@ -34,8 +25,11 @@ export default function Header() {
     } else {
       document.body.classList.remove('menu-open')
     }
+    const onKey = (e) => { if (e.key === 'Escape') setIsOpen(false) }
+    window.addEventListener('keydown', onKey)
     return () => {
       document.body.classList.remove('menu-open')
+      window.removeEventListener('keydown', onKey)
     }
   }, [isOpen])
 
@@ -50,8 +44,7 @@ export default function Header() {
             handleNavClick('hero')
           }}
         >
-          <span className={styles.logoDot} />
-          MAYANK KHANDELWAL
+          Mayank Khandelwal
         </a>
 
         <button
@@ -77,7 +70,7 @@ export default function Header() {
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           >
             <nav className={styles.navList}>
-              {NAV_ITEMS.map((item, idx) => (
+              {SECTIONS.map((item, idx) => (
                 <motion.a
                   key={item.id}
                   href={`#${item.id}`}
@@ -90,23 +83,10 @@ export default function Header() {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.06 * idx, duration: 0.3 }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                    <span className={styles.navNum}>{item.num}</span>
-                    <span className={styles.navText}>{item.label}</span>
-                  </div>
-                  <span className={styles.navArrow}>→</span>
+                  <span className={styles.navText}>{item.label}</span>
                 </motion.a>
               ))}
             </nav>
-
-            <div className={styles.drawerFooter}>
-              <div className={styles.drawerFooterText}>
-                AI VIDEO SPECIALIST &amp; CREATIVE MANAGER
-              </div>
-              <div className={styles.drawerFooterSub}>
-                Mayank Khandelwal — Portfolio 2026
-              </div>
-            </div>
           </motion.div>
         )}
       </AnimatePresence>
