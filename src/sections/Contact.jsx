@@ -1,7 +1,10 @@
 import { motion, useInView } from 'framer-motion'
 import { useRef } from 'react'
+import CareerGraphic from '../components/CareerGraphic'
 import DepthText from '../components/DepthText'
 import styles from './Contact.module.css'
+
+const TUNNEL_COLORS = ['#e8ff47', '#00d4ff', '#e8ff47', '#ff6d87']
 
 const LINKS = [
   {
@@ -56,11 +59,13 @@ const LINKS = [
 export default function Contact() {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, margin: '-10%' })
+  const onScreen = useInView(ref)
 
   return (
     <section id="contact" className={styles.section} ref={ref}>
       {/* Cinematic radial burst */}
       <div className={styles.burst} />
+      <CareerGraphic className={styles.frames} shape="tunnel" color="#e8ff47" palette={TUNNEL_COLORS} center active={onScreen} />
 
       <div className={styles.inner}>
         {/* Big outro text */}
@@ -78,7 +83,7 @@ export default function Contact() {
               depth={2.2}
               faceColor="#ffffff"
               depthColor="#e8ff47"
-              fontSize="clamp(2.8rem, 8vw, 6rem)"
+              fontSize="clamp(4rem, 13.5vw, 12.5rem)"
               fontWeight={900}
             />
           </div>
@@ -122,7 +127,7 @@ export default function Contact() {
           animate={inView ? { opacity: 1 } : {}}
           transition={{ delay: 1.2, duration: 1 }}
         >
-          © 2025 Mayank Khandelwal — Crafted frame by frame.
+          © {new Date().getFullYear()} Mayank Khandelwal. Crafted frame by frame.
         </motion.p>
       </div>
     </section>

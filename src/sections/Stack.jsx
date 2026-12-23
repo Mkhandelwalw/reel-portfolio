@@ -4,7 +4,7 @@ import DepthText from '../components/DepthText'
 import styles from './Stack.module.css'
 
 // To add a tool: put a one-colour logo with a clear background in public/logos and add a line here.
-// `color` is the light it gives off when active.
+// `color` is the light the key gives off when pressed.
 const TOOLS = [
   { name: 'Higgsfield', logo: 'mono-higgsfield.svg', color: '#d1fe17' },
   { name: 'Arcads', logo: 'mono-arcads.webp', color: '#8fa5ff' },
@@ -20,46 +20,35 @@ const TOOLS = [
   { name: 'Premiere Pro', logo: 'mono-premiere.svg', color: '#9999ff' },
 ]
 
+// The order keys press in when nobody is touching the keyboard
+const TYPING = [0, 5, 10, 3, 8, 1, 6, 11, 4, 9, 2, 7]
+
 export default function Stack() {
   const ref = useRef(null)
+  const stageRef = useRef(null)
   const inView = useInView(ref, { once: true, margin: '-15%' })
-  const gridRef = useRef(null)
-  const onScreen = useInView(gridRef)
-  const [active, setActive] = useState(-1)
-  const [mouse, setMouse] = useState(false)
+  const onScreen = useInView(stageRef, { margin: '-20%' })
+  const [pressed, setPressed] = useState(-1)
+  const [held, setHeld] = useState(false) // true while the visitor is on the keyboard
 
-  // With no mouse on the grid, a light travels through the tools on its own
   useEffect(() => {
-    if (!onScreen || mouse || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const id = setInterval(() => setActive((i) => (i + 1) % TOOLS.length), 1100)
+    if (!onScreen || held || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let n = 0
+    const id = setInterval(() => setPressed(TYPING[n++ % TYPING.length]), 700)
     return () => clearInterval(id)
-  }, [onScreen, mouse])
+  }, [onScreen, held])
 
-  // ...and the glow follows it from cell to cell
-  useEffect(() => {
-    const cell = gridRef.current.children[active]
-    if (mouse || !cell) return
-    gridRef.current.style.setProperty('--x', `${cell.offsetLeft + cell.offsetWidth / 2}px`)
-    gridRef.current.style.setProperty('--y', `${cell.offsetTop + cell.offsetHeight / 2}px`)
-  }, [active, mouse])
-
-  // The mouse takes over the light and tilts the whole grid
+  // The keyboard leans towards the mouse
   const onPointerMove = (e) => {
     if (e.pointerType !== 'mouse') return
-    const box = e.currentTarget.getBoundingClientRect()
-    const x = e.clientX - box.left
-    const y = e.clientY - box.top
-    const grid = gridRef.current.style
-    grid.setProperty('--x', `${x}px`)
-    grid.setProperty('--y', `${y}px`)
-    grid.setProperty('--rx', (x / box.width - 0.5).toFixed(3))
-    grid.setProperty('--ry', (y / box.height - 0.5).toFixed(3))
-    setMouse(true)
+    const box = stageRef.current.getBoundingClientRect()
+    stageRef.current.style.setProperty('--mx', ((e.clientX - box.left) / box.width - 0.5).toFixed(3))
+    stageRef.current.style.setProperty('--my', ((e.clientY - box.top) / box.height - 0.5).toFixed(3))
   }
   const onPointerLeave = () => {
-    gridRef.current.style.setProperty('--rx', 0)
-    gridRef.current.style.setProperty('--ry', 0)
-    setMouse(false)
+    stageRef.current.style.setProperty('--mx', 0)
+    stageRef.current.style.setProperty('--my', 0)
+    setHeld(false)
   }
 
   return (
@@ -68,7 +57,6 @@ export default function Stack() {
 
       <div className={styles.inner}>
         <motion.div
-          className={styles.heading}
           initial={{ opacity: 0, y: 40 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.9 }}
@@ -85,27 +73,27 @@ export default function Stack() {
           />
         </motion.div>
 
-        <div className={styles.space} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
-          <ul ref={gridRef} className={styles.tools} data-mouse={mouse} style={{ '--glow': TOOLS[active]?.color }}>
+        <div
+          ref={stageRef}
+          className={styles.stage}
+          data-in={inView}
+          style={{ '--glow': TOOLS[pressed]?.color ?? '#00d4ff' }}
+          onPointerMove={onPointerMove}
+          onPointerLeave={onPointerLeave}
+        >
+          <ul className={styles.board}>
             {TOOLS.map((tool, i) => (
               <li
                 key={tool.name}
-                className={styles.cell}
-                data-on={i === active}
-                style={{ '--tool-color': tool.color }}
-                onPointerEnter={() => setActive(i)}
+                className={styles.key}
+                data-on={i === pressed}
+                style={{ '--tool-color': tool.color, '--i': i }}
+                onPointerEnter={() => { setHeld(true); setPressed(i) }}
               >
-                <motion.div
-                  className={styles.enter}
-                  initial={{ opacity: 0, rotateX: -90, y: 30 }}
-                  animate={inView ? { opacity: 1, rotateX: 0, y: 0 } : {}}
-                  transition={{ duration: 0.8, delay: 0.15 + i * 0.06, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <div className={styles.tool}>
-                    <span className={styles.logo} style={{ '--logo': `url("/logos/${tool.logo}")` }} aria-hidden="true" />
-                    {tool.name}
-                  </div>
-                </motion.div>
+                <div className={styles.cap}>
+                  <span className={styles.logo} style={{ '--logo': `url("/logos/${tool.logo}")` }} aria-hidden="true" />
+                  {tool.name}
+                </div>
               </li>
             ))}
           </ul>

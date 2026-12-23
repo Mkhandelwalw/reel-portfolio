@@ -2,6 +2,7 @@
 //   freelance: messy frames fly in and settle into a neat strip
 //   junior:    a living sphere, for AI
 //   manager:   a play button with everything orbiting around it
+//   tunnel:    frames fly past you on every side (used behind Let's Create)
 import { useEffect, useRef } from 'react'
 
 const COUNT = 120
@@ -45,6 +46,16 @@ const SHAPES = {
     const r = 0.86 + wave * 0.13
     return [Math.sin(a) * ring * r, y * r, Math.cos(a) * ring * r, a, -Math.asin(y), 0, 0.72 + wave * 0.35, 1, 0.12 + Math.max(wave, 0) * 0.9]
   },
+  tunnel(i, t) {
+    const u = (((rand(i, 7) + t * 0.055) % 1) + 1) % 1
+    const a = i * 2.39996 + t * 0.05
+    const r = 1 + rand(i, 1) * 0.75
+    return [
+      Math.cos(a) * r * 1.55, Math.sin(a) * r * 0.95, -2.6 + u * 4.4,
+      -Math.cos(a) * 0.75 + Math.sin(t * 0.5 + i) * 0.2, Math.sin(a) * 0.5, Math.sin(t * 0.35 + i * 2) * 0.3,
+      1.7, Math.min(u * 4, (1 - u) * 5, 1), i % 4 === 0 ? 0.55 : 0.12,
+    ]
+  },
   manager(i, t) {
     if (i < CORE) {
       const [c, r] = TRIANGLE[i]
@@ -70,7 +81,7 @@ const SHAPES = {
 
 const hexToRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
 
-export default function CareerGraphic({ shape, color, active, className }) {
+export default function CareerGraphic({ shape, color, palette, center, active, className }) {
   const canvasRef = useRef(null)
   const live = useRef({ shape, color, changed: 0 })
 
@@ -85,6 +96,7 @@ export default function CareerGraphic({ shape, color, active, className }) {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const cur = Array.from({ length: COUNT }, (_, i) => SHAPES[live.current.shape](i, 0))
     const rgb = hexToRgb(live.current.color)
+    const tints = palette?.map((c) => hexToRgb(c).join(','))
     let w = 0
     let h = 0
     let rafId = 0
@@ -115,9 +127,9 @@ export default function CareerGraphic({ shape, color, active, className }) {
       lift += (aimY - lift) * (1 - Math.exp(-dt * 5))
 
       const narrow = w < 700
-      const cx = w * (narrow ? 0.5 : 0.77)
-      const cy = h * (narrow ? 0.2 : w < 1000 ? 0.36 : 0.47)
-      const size = narrow ? Math.min(w * 0.36, h * 0.18) : Math.min(w * 0.21, h * 0.37)
+      const cx = w * (center ? 0.5 : narrow ? 0.5 : 0.77)
+      const cy = h * (center ? (narrow ? 0.2 : 0.4) : narrow ? 0.2 : w < 1000 ? 0.36 : 0.47)
+      const size = center ? Math.max(w * 0.27, 190) : narrow ? Math.min(w * 0.36, h * 0.18) : Math.min(w * 0.21, h * 0.37)
       const cosY = Math.cos(lean)
       const sinY = Math.sin(lean)
       const cosX = Math.cos(lift)
@@ -127,7 +139,7 @@ export default function CareerGraphic({ shape, color, active, className }) {
       const quads = cur.map((p, i) => {
         const to = SHAPES[name](i, t)
         // Frames leaving one end of the strip restart at the other without flying back across
-        const jump = settled && name === 'freelance' && Math.abs(to[0] - p[0]) > 1.2
+        const jump = (settled && name === 'freelance' && Math.abs(to[0] - p[0]) > 1.2) || (name === 'tunnel' && to[2] < p[2] - 1)
         const k = still || jump ? 1 : 1 - Math.exp(-dt * (2.4 + rand(i, 9) * 4))
         for (let n = 0; n < 9; n++) p[n] += (to[n] - p[n]) * k
 
@@ -148,19 +160,20 @@ export default function CareerGraphic({ shape, color, active, className }) {
           const f = 3.2 / (3.2 - (Z2 * cosX + Y * sinX))
           return [cx + X2 * size * f, cy + Y2 * size * f]
         })
-        return { pts, z: z * cosY - x * sinY, a: p[7], fill: p[8] }
+        return { i, pts, z: z * cosY - x * sinY, a: p[7], fill: p[8] }
       }).sort((a, b) => a.z - b.z)
 
       ctx.clearRect(0, 0, w, h)
       ctx.lineWidth = 1.4
       ctx.lineJoin = 'round'
-      quads.forEach(({ pts, z, a, fill }) => {
+      quads.forEach(({ i, pts, z, a, fill }) => {
+        const tint = tints ? tints[i % tints.length] : col
         const near = Math.min(Math.max(0.62 + z * 0.4, 0.16), 1) * Math.min(Math.max(a, 0), 1)
         ctx.beginPath()
         pts.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
         ctx.closePath()
-        ctx.fillStyle = `rgba(${col},${(near * Math.min(Math.max(fill, 0), 1)).toFixed(3)})`
-        ctx.strokeStyle = `rgba(${col},${(near * 0.9).toFixed(3)})`
+        ctx.fillStyle = `rgba(${tint},${(near * Math.min(Math.max(fill, 0), 1)).toFixed(3)})`
+        ctx.strokeStyle = `rgba(${tint},${(near * 0.9).toFixed(3)})`
         ctx.fill()
         ctx.stroke()
       })
