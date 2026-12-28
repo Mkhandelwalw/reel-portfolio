@@ -2,13 +2,15 @@
 // then the camera glides through a letter into the site.
 // Plays once per visit; add ?intro to replay it.
 import { useEffect, useRef } from 'react'
+import { IS_TOUCH } from '../hooks/useDeviceTier'
+import { SYNE_NAME } from './introFont'
 import styles from './Intro.module.css'
 
 const COUNT = 350
 const RINGS = 7
 const PER_RING = COUNT / RINGS
 const SEEN_KEY = 'intro-seen'
-const FONT = "800 100px 'Syne'"
+const FONT = "800 100px 'Syne Name'"
 
 // Timing in seconds
 const LAND_FROM = 0.45
@@ -18,6 +20,9 @@ const BUILT = LAND_FROM + LAND_SPREAD + LAND_TIME
 const EXIT_AT = BUILT + 0.4
 const EXIT_TIME = 0.95
 const SKIP_TIME = 0.35
+// Phones play it a little faster and end on a simple zoom and fade
+const SPEED = IS_TOUCH ? 1.2 : 1
+const PHONE_EXIT_MS = 480
 
 const BLACK = '#050505'
 const WHITE = '#f5f5f0'
@@ -90,7 +95,8 @@ export default function Intro({ onReveal, onDone }) {
     const letters = document.createElement('canvas')
     const stills = STILLS.map(makeStill)
 
-    let W, H, dpr, size, step, frames, focal, door
+    let W, H, dpr, size, step, frames, focal, door, shape
+    const box = { w: 0, h: 0 } // the area around the name
     let raf = 0
     let last = 0
     let time = 0
@@ -109,87 +115,103 @@ export default function Intro({ onReveal, onDone }) {
       draw('Mayank', 0, -size * 0.14)
       draw('Khandelwal', 0, size * 0.86)
     }
-    const centre = (c) => c.setTransform(dpr, 0, 0, dpr, (W / 2) * dpr, (H / 2) * dpr)
+    const centre = (c) => c.setTransform(dpr, 0, 0, dpr, (box.w / 2) * dpr, (box.h / 2) * dpr)
+
+    // Reads the letter shapes once, on a small copy. Everything is in font sizes,
+    // so a resize can reuse it.
+    const readShape = (unit) => {
+      const px = 440 / unit
+      const sw = 456
+      const sh = Math.ceil(px * 2.3)
+      const s = document.createElement('canvas')
+      s.width = sw
+      s.height = sh
+      const sc = s.getContext('2d', { willReadFrequently: true })
+      sc.translate(sw / 2, sh / 2)
+      setFont(sc, px)
+      eachLine((text, x, y) => sc.fillText(text, x, (y / size) * px))
+      const data = sc.getImageData(0, 0, sw, sh).data
+      const xs = []
+      const ys = []
+      const dist = new Float32Array(sw * sh)
+      for (let y = 1; y < sh - 1; y++) {
+        for (let x = 1; x < sw - 1; x++) {
+          const i = y * sw + x
+          const a = data[i * 4 + 3]
+          if (a > 40) { xs.push(x); ys.push(y) }
+          if (a > 200) dist[i] = Math.min(dist[i - 1] + 1, dist[i - sw] + 1, dist[i - sw - 1] + 1.41, dist[i - sw + 1] + 1.41)
+        }
+      }
+
+      // The camera exits through the thickest part of a letter near the middle
+      let door = { x: 0, y: 0, r: 0.05, score: -Infinity }
+      for (let y = sh - 2; y > 0; y--) {
+        for (let x = sw - 2; x > 0; x--) {
+          const i = y * sw + x
+          if (!dist[i]) continue
+          dist[i] = Math.min(dist[i], dist[i + 1] + 1, dist[i + sw] + 1, dist[i + sw + 1] + 1.41, dist[i + sw - 1] + 1.41)
+          const score = dist[i] / px - (Math.abs(x - sw / 2) / sw) * 0.15
+          if (score > door.score) door = { x: (x - sw / 2) / px, y: (y - sh / 2) / px, r: dist[i] / px, score }
+        }
+      }
+
+      // Find the cell size that fills the letters with at most 350 frames
+      const seen = new Int32Array(sw * sh)
+      let round = 0
+      const cellsFor = (cw) => {
+        const ch = cw * 0.625
+        const cells = []
+        round++
+        for (let n = 0; n < xs.length; n++) {
+          const cx = Math.floor(xs[n] / cw)
+          const cy = Math.floor(ys[n] / ch)
+          const id = cy * sw + cx
+          if (seen[id] === round) continue
+          seen[id] = round
+          cells.push([((cx + 0.5) * cw - sw / 2) / px, ((cy + 0.5) * ch - sh / 2) / px])
+        }
+        return cells
+      }
+      let lo = 3
+      let hi = 40
+      for (let i = 0; i < 9; i++) {
+        const mid = (lo + hi) / 2
+        if (cellsFor(mid).length > COUNT) lo = mid
+        else hi = mid
+      }
+      const cells = cellsFor(hi)
+      const targets = [...Array(COUNT)].map((_, i) => cells[i % cells.length]).sort((a, b) => a[0] - b[0])
+      return { step: hi / px, door, targets }
+    }
 
     const layout = () => {
       W = window.innerWidth
       H = window.innerHeight
-      dpr = Math.min(window.devicePixelRatio || 1, W < 700 ? 2 : 1.5)
-      for (const c of [canvas, mask, letters]) {
-        c.width = Math.round(W * dpr)
-        c.height = Math.round(H * dpr)
-      }
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      canvas.width = Math.round(W * dpr)
+      canvas.height = Math.round(H * dpr)
       setFont(ctx, 100)
       const unit = ctx.measureText('Khandelwal').width / 100
       size = Math.min((W * (W < 700 ? 0.9 : 0.8)) / unit, H * 0.3)
       focal = Math.max(W, H) * 1.1
 
-      // Both lines in one image, so the cut-out happens in a single pass
+      // Both lines in one small image, so the cut-out happens in a single pass
+      box.w = Math.ceil(size * unit + 40)
+      box.h = Math.ceil(size * 2.5)
+      for (const c of [mask, letters]) {
+        c.width = Math.round(box.w * dpr)
+        c.height = Math.round(box.h * dpr)
+      }
       const lc = letters.getContext('2d')
       centre(lc)
       setFont(lc, size)
       lc.fillStyle = WHITE
       eachLine((...a) => lc.fillText(...a))
 
-      // Read the letter shapes
-      const sw = Math.ceil(size * unit + 12)
-      const sh = Math.ceil(size * 2.3)
-      const s = document.createElement('canvas')
-      s.width = sw
-      s.height = sh
-      const sc = s.getContext('2d', { willReadFrequently: true })
-      sc.translate(sw / 2, sh / 2)
-      setFont(sc, size)
-      eachLine((...a) => sc.fillText(...a))
-      const px = sc.getImageData(0, 0, sw, sh).data
-
-      // The camera exits through the thickest part of a letter near the middle
-      const dist = new Float32Array(sw * sh)
-      const inside = (x, y) => px[(y * sw + x) * 4 + 3] > 200
-      for (let y = 1; y < sh - 1; y++) {
-        for (let x = 1; x < sw - 1; x++) {
-          if (!inside(x, y)) continue
-          const i = y * sw + x
-          dist[i] = Math.min(dist[i - 1] + 1, dist[i - sw] + 1, dist[i - sw - 1] + 1.41, dist[i - sw + 1] + 1.41)
-        }
-      }
-      door = { x: 0, y: 0, r: 1, score: -Infinity }
-      for (let y = sh - 2; y > 0; y--) {
-        for (let x = sw - 2; x > 0; x--) {
-          const i = y * sw + x
-          if (!dist[i]) continue
-          dist[i] = Math.min(dist[i], dist[i + 1] + 1, dist[i + sw] + 1, dist[i + sw + 1] + 1.41, dist[i + sw - 1] + 1.41)
-          const dx = x - sw / 2
-          const dy = y - sh / 2
-          const score = dist[i] / size - Math.abs(dx) / sw * 0.15
-          if (score > door.score) door = { x: dx, y: dy, r: dist[i], score }
-        }
-      }
-
-      // Find the cell size that fills the letters with at most 350 frames
-      const cellsFor = (cw) => {
-        const ch = cw * 0.625
-        const map = new Map()
-        for (let y = 0; y < sh; y++) {
-          for (let x = 0; x < sw; x++) {
-            if (px[(y * sw + x) * 4 + 3] < 40) continue
-            const cx = Math.floor(x / cw)
-            const cy = Math.floor(y / ch)
-            map.set(cy * 1000 + cx, [(cx + 0.5) * cw - sw / 2, (cy + 0.5) * ch - sh / 2])
-          }
-        }
-        return [...map.values()]
-      }
-      let lo = 2
-      let hi = size
-      for (let i = 0; i < 11; i++) {
-        const mid = (lo + hi) / 2
-        if (cellsFor(mid).length > COUNT) lo = mid
-        else hi = mid
-      }
-      step = hi
-      const cells = cellsFor(step)
-      const targets = [...Array(COUNT)].map((_, i) => cells[i % cells.length]).sort((a, b) => a[0] - b[0])
+      shape ??= readShape(unit)
+      step = shape.step * size
+      door = { x: shape.door.x * size, y: shape.door.y * size, r: shape.door.r * size }
+      const targets = shape.targets.map(([x, y]) => [x * size, y * size])
 
       const portrait = H > W
       const radius = portrait ? W * 0.72 : Math.min(W * 0.44, H * 0.85)
@@ -244,16 +266,17 @@ export default function Intro({ onReveal, onDone }) {
 
       const at = (px, py, pz) => { const q = focal / (focal + pz); return [px * q, py * q] }
       const [cx, cy] = at(x, y, z)
+      // Skip frames that are off screen
+      if (Math.abs(cx) > W * 0.62 || Math.abs(cy) > H * 0.62) return
       const [rx, ry] = at(x + ux, y + uy, z + uz)
       const [bx, by] = at(x, y + vy, z + vz)
       c.setTransform(
         (rx - cx) * dpr, (ry - cy) * dpr, (bx - cx) * dpr, (by - cy) * dpr,
-        (W / 2 + cx) * dpr, (H / 2 + cy) * dpr,
+        ((c === mctx ? box.w : W) / 2 + cx) * dpr, ((c === mctx ? box.h : H) / 2 + cy) * dpr,
       )
       const depth = mix(clamp(0.6 - (z / r) * 0.5, 0.12, 1), 1, k)
       c.globalAlpha = alpha * depth * enter
       c.drawImage(f.still, -1, -1, 2, 2)
-      return z
     }
 
     const drawBuild = () => {
@@ -310,7 +333,7 @@ export default function Intro({ onReveal, onDone }) {
         mctx.drawImage(letters, 0, 0)
         ctx.setTransform(1, 0, 0, 1, 0, 0)
         ctx.globalAlpha = 1
-        ctx.drawImage(mask, 0, 0)
+        ctx.drawImage(mask, Math.round((canvas.width - mask.width) / 2), Math.round((canvas.height - mask.height) / 2))
       }
 
       if (landed !== shown) {
@@ -373,8 +396,9 @@ export default function Intro({ onReveal, onDone }) {
 
     const tick = (now) => {
       if (dead) return
-      // Capped so a slow start or hidden tab pauses the intro, not skips it
-      time += last ? Math.min((now - last) / 1000, 0.1) : 0
+      // Capped so a hidden tab pauses the intro, but a slow phone drops frames
+      // instead of playing in slow motion
+      time += last ? Math.min((now - last) / 1000, 0.25) * SPEED : 0
       last = now
       let p = 0
       if (skippedAt !== null) {
@@ -385,6 +409,14 @@ export default function Intro({ onReveal, onDone }) {
         drawBuild()
       } else if (time < EXIT_AT) {
         drawBuild()
+      } else if (IS_TOUCH) {
+        // The browser runs this by itself, so it stays smooth while the page appears
+        reveal()
+        const ease = { duration: PHONE_EXIT_MS, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'forwards' }
+        canvas.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.6)' }], ease)
+        root.animate([{ opacity: 1 }, { opacity: 0 }], ease)
+        setTimeout(finish, PHONE_EXIT_MS)
+        return
       } else {
         reveal()
         p = (time - EXIT_AT) / EXIT_TIME
@@ -415,9 +447,9 @@ export default function Intro({ onReveal, onDone }) {
     root.addEventListener('wheel', onScroll, { passive: false })
     root.addEventListener('touchmove', onScroll, { passive: false })
 
-    // Wait for the display font, but never hold the visitor up for long
-    const font = document.fonts?.load(FONT).catch(() => {})
-    Promise.race([font, new Promise((r) => setTimeout(r, 1500))]).then(() => {
+    // The font is built into the page, so this is almost instant
+    const face = new FontFace('Syne Name', `url(${SYNE_NAME})`, { weight: '800' })
+    face.load().then((ready) => document.fonts.add(ready)).catch(() => {}).then(() => {
       if (dead) return
       layout()
       raf = requestAnimationFrame(tick)

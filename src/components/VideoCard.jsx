@@ -14,7 +14,7 @@ export default function VideoCard({ video }) {
       >
         {/* Thumbnail */}
         <div className={styles.thumb}>
-          <img src={video.thumb} alt={video.title} className={styles.thumbImg} />
+          <img src={video.thumb} alt={video.title} className={styles.thumbImg} loading="lazy" decoding="async" />
           <div className={styles.thumbOverlay} />
 
           {/* Play button */}

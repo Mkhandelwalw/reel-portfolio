@@ -54,6 +54,12 @@ export default function Hero() {
   const shineSpotX = useTransform(mouseX, [-0.5, 0.5], [15, 85])
   const shineSpotY = useTransform(mouseY, [-0.5, 0.5], [15, 85])
 
+  // Every hook must run before the early returns below
+  const shine = useTransform(
+    [shineSpotX, shineSpotY],
+    ([sx, sy]) => `radial-gradient(800px circle at ${sx}% ${sy}%, rgba(255,255,255,0.12), transparent 45%)`
+  )
+
   const handleMouseMove = (e) => {
     if (!cardRef.current || isMobile) return
     const rect = cardRef.current.getBoundingClientRect()
@@ -73,7 +79,7 @@ export default function Hero() {
               <div className={styles.imgCol} style={{ maxWidth: 200, margin: '0 auto' }}>
                 <div className={styles.imgFrame}>
                   <img
-                    src="/final mayank.jpg"
+                    src="/mayank.webp"
                     alt="Mayank Khandelwal"
                     className={styles.img}
                     loading="eager"
@@ -133,7 +139,7 @@ export default function Hero() {
               >
                 <div className={styles.imgFrame}>
                   <img
-                    src="/final mayank.jpg"
+                    src="/mayank.webp"
                     alt="Mayank Khandelwal"
                     className={styles.img}
                     loading="eager"
@@ -204,11 +210,7 @@ export default function Hero() {
           <motion.div
             className={styles.cardShine}
             style={{
-              background: useTransform(
-                [shineSpotX, shineSpotY],
-                ([sx, sy]) =>
-                  `radial-gradient(800px circle at ${sx}% ${sy}%, rgba(255,255,255,0.12), transparent 45%)`
-              ),
+              background: shine,
             }}
           />
           <div className={styles.cardBorderGlow} />
@@ -245,7 +247,7 @@ export default function Hero() {
             {/* Left: Profile Image & Badge */}
             <motion.div variants={scalePop} className={styles.imgCol} style={{ translateZ: '45px' }}>
               <div className={styles.imgFrame}>
-                <img src="/final mayank.jpg" alt="Mayank Khandelwal" className={styles.img} />
+                <img src="/mayank.webp" alt="Mayank Khandelwal" className={styles.img} />
                 <div className={styles.frameCornerTL} />
                 <div className={styles.frameCornerBR} />
                 <div className={styles.imgOverlayGlow} />

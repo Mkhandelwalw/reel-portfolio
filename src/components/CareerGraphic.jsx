@@ -4,6 +4,7 @@
 //   manager:   a play button with everything orbiting around it
 //   tunnel:    frames fly past you on every side (used behind Let's Create)
 import { useEffect, useRef } from 'react'
+import { IS_TOUCH } from '../hooks/useDeviceTier'
 
 const COUNT = 120
 const CORE = 28 // frames that build the play button
@@ -107,7 +108,7 @@ export default function CareerGraphic({ shape, color, palette, center, active, c
     let aimY = 0
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, IS_TOUCH ? 1.25 : 2)
       w = canvas.clientWidth
       h = canvas.clientHeight
       canvas.width = w * dpr
@@ -116,6 +117,11 @@ export default function CareerGraphic({ shape, color, palette, center, active, c
     }
 
     const draw = (now) => {
+      // Phones draw about 30 times a second, which leaves room for scrolling
+      if (IS_TOUCH && !still && now - last < 30) {
+        rafId = requestAnimationFrame(draw)
+        return
+      }
       const dt = Math.min((now - last) / 1000, 0.05)
       last = now
       const t = still ? 4 : now / 1000

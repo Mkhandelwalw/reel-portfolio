@@ -1,5 +1,6 @@
 // CareerTimeline.jsx — my career as a 3D editing timeline: a moving graphic on the screen, jobs as clips below it
 import { useEffect, useRef, useState } from 'react'
+import { IS_TOUCH } from '../hooks/useDeviceTier'
 import CareerGraphic from './CareerGraphic'
 import styles from './CareerTimeline.module.css'
 
@@ -78,8 +79,15 @@ export default function CareerTimeline() {
     cancelAnimationFrame(rafRef.current)
     setPlaying(true)
     let start
+    let shown = 0
     const step = (t) => {
       start ??= t
+      // Phones move the playhead about 12 times a second
+      if (IS_TOUCH && t - shown < 80) {
+        rafRef.current = requestAnimationFrame(step)
+        return
+      }
+      shown = t
       const next = Math.min(from + ((t - start) / 11000) * NOW, NOW)
       setPos(next)
       if (next < NOW) rafRef.current = requestAnimationFrame(step)
@@ -96,7 +104,8 @@ export default function CareerTimeline() {
       if (introDone || !entry.isIntersecting) return
       introDone = true
       setEntered(true)
-      if (reducedMotion() || usedRef.current) return
+      // Phones wait for a tap on play, so it never slows down scrolling past
+      if (reducedMotion() || IS_TOUCH || usedRef.current) return
       setPos(0)
       timer = setTimeout(() => { if (!usedRef.current) play(0) }, 1300)
     }, { threshold: 0.25 })

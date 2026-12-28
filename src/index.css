@@ -172,6 +172,14 @@ body.menu-open {
   [class*="blob"] {
     animation: none !important;
   }
+  /* A noise layer twice the screen size costs phones far more than it shows */
+  .grain-overlay {
+    display: none;
+  }
+  /* A colour filter on every copy of 3D text is slow on phone GPUs */
+  .depth-text__layer {
+    filter: none !important;
+  }
 }
 
 /* Typical phone screen sizes */

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { IS_TOUCH } from '../hooks/useDeviceTier';
 import './DepthText.css';
 
 const MAX_LAYERS = 64;
@@ -35,8 +36,10 @@ const DepthText = ({
   const rootRef = useRef(null);
   const stageRef = useRef(null);
 
-  const safeLayers = clamp(Math.round(Number(layers) || 1), 2, MAX_LAYERS);
-  const safeDepth = clamp(Number(depth) || 0, 0, 12);
+  const fullLayers = clamp(Math.round(Number(layers) || 1), 2, MAX_LAYERS);
+  // Phones draw the same depth with far fewer copies of the text
+  const safeLayers = IS_TOUCH ? Math.min(fullLayers, 8) : fullLayers;
+  const safeDepth = clamp(Number(depth) || 0, 0, 12) * (fullLayers / safeLayers);
   const safeTilt = clamp(Number(tilt) || 0, 0, 12);
   const safeSmoothing = clamp(Number(smoothing) || 0.14, 0.02, 0.35);
   const safePerspective = clamp(Number(perspective) || 900, 300, 2000);
@@ -76,7 +79,8 @@ const DepthText = ({
       stage.style.transform = getTransform(current.x, current.y);
     };
 
-    if (reducedMotion) {
+    // Phones keep the 3D look but hold still, so scrolling stays smooth
+    if (reducedMotion || IS_TOUCH) {
       stage.style.transform = getTransform(baseRotation.x, baseRotation.y);
       return undefined;
     }
@@ -121,9 +125,15 @@ const DepthText = ({
     };
 
     applyTransform();
-    frameId = requestAnimationFrame(tick);
+    // Only animate while the heading is on screen
+    const io = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frameId);
+      if (entry.isIntersecting) frameId = requestAnimationFrame(tick);
+    });
+    io.observe(root);
 
     return () => {
+      io.disconnect();
       if (canTrackPointer) {
         window.removeEventListener('pointermove', handlePointerMove);
         window.removeEventListener('pointerleave', handlePointerLeave);
